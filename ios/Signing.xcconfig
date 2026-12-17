@@ -1,0 +1,5 @@
+// Stable product identity shared by the app and its UI tests.
+GAME_BUNDLE_ID = games.eateverything.arcade
+
+// Optional personal development team for builds on this Mac.
+#include? "Signing.local.xcconfig"

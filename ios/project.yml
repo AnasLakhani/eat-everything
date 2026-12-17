@@ -1,0 +1,66 @@
+name: EatEverything
+options:
+  deploymentTarget:
+    iOS: "16.4"
+  createIntermediateGroups: true
+  groupSortPosition: top
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "3"
+    ENABLE_BITCODE: NO
+    CLANG_ENABLE_MODULES: YES
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+targets:
+  EatEverything:
+    type: application
+    platform: iOS
+    sources:
+      - path: EatEverything
+      - path: ../dist/eat-everything.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(GAME_BUNDLE_ID)"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: EatEverything/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+  EatEverythingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: EatEverything
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(GAME_BUNDLE_ID).uitests"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TEST_TARGET_NAME: EatEverything
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  EatEverything:
+    build:
+      targets:
+        EatEverything: all
+        EatEverythingUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - EatEverythingUITests
+    archive:
+      config: Release

@@ -1,0 +1,23 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            receiver/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix receiver
+      - run: npm test
+      - run: node --test receiver/tests/*.test.mjs
+      - run: npm run build
+      - run: node web-pages.mjs
+      - run: git diff --exit-code -- dist/eat-everything.html

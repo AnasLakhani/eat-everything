@@ -1,0 +1,9 @@
+{
+  "name": "eat-everything-counts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "posthog-node": "~6.0"
+  },
+  "license": "MIT"
+}

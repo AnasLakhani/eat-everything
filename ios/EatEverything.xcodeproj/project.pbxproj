@@ -1,0 +1,469 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A3E7733B58EECA798A429DE /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A150D7536BDDD08A6C1E15 /* GameViewController.swift */; };
+		293BE0EE204B36935953CD89 /* GameBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53237F9FACAE75495E1D5488 /* GameBridge.swift */; };
+		871D916871ABBEB1B4C0E42C /* EatEverythingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC6439153EC3D9D205BD1E7A /* EatEverythingUITests.swift */; };
+		8C6D675EA0C26EDEF00E6069 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7C2364289C01DB63E7B4D2A2 /* Assets.xcassets */; };
+		C05504B7B63049865EDD6301 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6CCA10EBB31497B5FDD6735E /* PrivacyInfo.xcprivacy */; };
+		DC5C55C8AC15CB923F8D5661 /* eat-everything.html in Resources */ = {isa = PBXBuildFile; fileRef = 94E6E3ADA93B2A2C2611FA0B /* eat-everything.html */; };
+		E3C713ACFAAF68A40C612CC4 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7954E550CD649AE99211BF40 /* App.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9F176E95E17FFB1E8DC13046 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D49BB5103B69D204607AB538 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7B7322AD5E03694297D4A8D3;
+			remoteInfo = EatEverything;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		08B7C087A2863CF31093F8FD /* EatEverythingUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EatEverythingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		40A150D7536BDDD08A6C1E15 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
+		53237F9FACAE75495E1D5488 /* GameBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBridge.swift; sourceTree = "<group>"; };
+		6CCA10EBB31497B5FDD6735E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7954E550CD649AE99211BF40 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		7C2364289C01DB63E7B4D2A2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		90FD060EE6154375BF6E3338 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		94E6E3ADA93B2A2C2611FA0B /* eat-everything.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "eat-everything.html"; sourceTree = "<group>"; };
+		AC6439153EC3D9D205BD1E7A /* EatEverythingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EatEverythingUITests.swift; sourceTree = "<group>"; };
+		B135CCE15983A212235E9DA5 /* EatEverything.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EatEverything.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		"TEMP_5800EAED-01B5-4C54-8396-20733B2BE008" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		209633DB8CF3807F80E0A678 /* dist */ = {
+			isa = PBXGroup;
+			children = (
+				94E6E3ADA93B2A2C2611FA0B /* eat-everything.html */,
+			);
+			path = dist;
+			sourceTree = "<group>";
+		};
+		5E21CF01F38684E31CC8140B = {
+			isa = PBXGroup;
+			children = (
+				6B8CA8D9736E614A989689C6 /* eat-everything */,
+				B0B8E2CDF692F6D460C5A675 /* EatEverything */,
+				8C104B1859311DB1C11B465C /* Tests */,
+				A86F0AD1F67A6909D0AB15E0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6B8CA8D9736E614A989689C6 /* eat-everything */ = {
+			isa = PBXGroup;
+			children = (
+				209633DB8CF3807F80E0A678 /* dist */,
+			);
+			name = "eat-everything";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		8C104B1859311DB1C11B465C /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				AC6439153EC3D9D205BD1E7A /* EatEverythingUITests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		A86F0AD1F67A6909D0AB15E0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B135CCE15983A212235E9DA5 /* EatEverything.app */,
+				08B7C087A2863CF31093F8FD /* EatEverythingUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B0B8E2CDF692F6D460C5A675 /* EatEverything */ = {
+			isa = PBXGroup;
+			children = (
+				7954E550CD649AE99211BF40 /* App.swift */,
+				7C2364289C01DB63E7B4D2A2 /* Assets.xcassets */,
+				53237F9FACAE75495E1D5488 /* GameBridge.swift */,
+				40A150D7536BDDD08A6C1E15 /* GameViewController.swift */,
+				90FD060EE6154375BF6E3338 /* Info.plist */,
+				6CCA10EBB31497B5FDD6735E /* PrivacyInfo.xcprivacy */,
+			);
+			path = EatEverything;
+			sourceTree = "<group>";
+		};
+		"TEMP_D0560FEA-85AC-4964-AE68-21BED24FC757" /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_5800EAED-01B5-4C54-8396-20733B2BE008" /* Signing.xcconfig */,
+			);
+			path = ios;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		58D3E63304B92043D0C7475C /* EatEverythingUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD977B517D36369AD5EB6EE4 /* Build configuration list for PBXNativeTarget "EatEverythingUITests" */;
+			buildPhases = (
+				0766159495AD7CEEF1233E5F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				98AFE89B3F0F2D57CE137DCD /* PBXTargetDependency */,
+			);
+			name = EatEverythingUITests;
+			packageProductDependencies = (
+			);
+			productName = EatEverythingUITests;
+			productReference = 08B7C087A2863CF31093F8FD /* EatEverythingUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		7B7322AD5E03694297D4A8D3 /* EatEverything */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ADA7631B04CC2AA7675B67B5 /* Build configuration list for PBXNativeTarget "EatEverything" */;
+			buildPhases = (
+				D3DF9DBBAB41D13F05FC1B8E /* Sources */,
+				3B55D100C97A11E123CABD79 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EatEverything;
+			packageProductDependencies = (
+			);
+			productName = EatEverything;
+			productReference = B135CCE15983A212235E9DA5 /* EatEverything.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D49BB5103B69D204607AB538 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					58D3E63304B92043D0C7475C = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 7B7322AD5E03694297D4A8D3;
+					};
+					7B7322AD5E03694297D4A8D3 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 867A345A50E06F72C3DF9EA3 /* Build configuration list for PBXProject "EatEverything" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5E21CF01F38684E31CC8140B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A86F0AD1F67A6909D0AB15E0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7B7322AD5E03694297D4A8D3 /* EatEverything */,
+				58D3E63304B92043D0C7475C /* EatEverythingUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3B55D100C97A11E123CABD79 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C6D675EA0C26EDEF00E6069 /* Assets.xcassets in Resources */,
+				C05504B7B63049865EDD6301 /* PrivacyInfo.xcprivacy in Resources */,
+				DC5C55C8AC15CB923F8D5661 /* eat-everything.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0766159495AD7CEEF1233E5F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				871D916871ABBEB1B4C0E42C /* EatEverythingUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D3DF9DBBAB41D13F05FC1B8E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3C713ACFAAF68A40C612CC4 /* App.swift in Sources */,
+				293BE0EE204B36935953CD89 /* GameBridge.swift in Sources */,
+				0A3E7733B58EECA798A429DE /* GameViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		98AFE89B3F0F2D57CE137DCD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7B7322AD5E03694297D4A8D3 /* EatEverything */;
+			targetProxy = 9F176E95E17FFB1E8DC13046 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		10B27606AB6B4D7F211B170F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = EatEverything/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(GAME_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		19D5CE959DCA2A2C2033C3ED /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_5800EAED-01B5-4C54-8396-20733B2BE008" /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		1C853FDBB977CCDCEA8121C0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = EatEverything/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(GAME_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		45604E2C9571CE28A64306BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_5800EAED-01B5-4C54-8396-20733B2BE008" /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_BITCODE = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		58A9E7EF07384930EB395863 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(GAME_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = EatEverything;
+			};
+			name = Release;
+		};
+		EBFC4DF3C99CC6EB2D92E7D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(GAME_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = EatEverything;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		867A345A50E06F72C3DF9EA3 /* Build configuration list for PBXProject "EatEverything" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				45604E2C9571CE28A64306BB /* Debug */,
+				19D5CE959DCA2A2C2033C3ED /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ADA7631B04CC2AA7675B67B5 /* Build configuration list for PBXNativeTarget "EatEverything" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10B27606AB6B4D7F211B170F /* Debug */,
+				1C853FDBB977CCDCEA8121C0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DD977B517D36369AD5EB6EE4 /* Build configuration list for PBXNativeTarget "EatEverythingUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EBFC4DF3C99CC6EB2D92E7D5 /* Debug */,
+				58A9E7EF07384930EB395863 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D49BB5103B69D204607AB538 /* Project object */;
+}
