@@ -1,9 +1,10 @@
+import { writeGamePages } from './share.mjs'
 import { pages, contact, pageBody } from './src/legal.js'
-import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 
 const out = process.argv[2] || 'dist/web'
 mkdirSync(out, { recursive: true })
-copyFileSync('dist/eat-everything.html', out + '/index.html')
+writeGamePages('dist/eat-everything.html', out, process.env.SITE_URL || 'https://eat-everything-two.vercel.app/')
 for (const [key, [title]] of Object.entries(pages)) {
   const links = Object.keys(pages).filter(p => p !== key)
     .map(p => `<a href="/${p}/">${pages[p][0]}</a>`).join(' ')

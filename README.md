@@ -62,6 +62,8 @@ Open [localhost on port 4174](http://127.0.0.1:4174/) and refresh after edits. T
 | `npm ci --prefix receiver` | Installs the optional receiver dependencies |
 | `node --test receiver/tests/*.test.mjs` | Tests the receiver without sending live events |
 
+For your own deployment, run `SITE_URL=https://game.example node web-pages.mjs` with your HTTPS origin. Publish the full `dist/web/` folder so the home page and `/play/` both have a preview image when shared.
+
 ## What's inside
 
 | Technology | What it does in the game |
