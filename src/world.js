@@ -1,11 +1,12 @@
 import * as T from 'three'
-import { levels, clamp, PI, TAU, mix, biteDuration } from './island.js'
+import { levels, clamp, PI, TAU, mix, biteDuration, carScale } from './island.js'
 import { biteLayers, drawBuildingBite } from './building-bite.js'
 import { group, mesh, ball, plain, softShadow, V, batch, instance } from './mesh.js'
 import { makeModels, storefronts } from './models.js'
 import { creature } from './creature.js'
 import { coast } from './coast.js'
 import { harbor } from './harbor.js'
+import { hazardRenderer } from './hazard-models.js'
 import { gallery } from './gallery.js'
 import { makeWildModels } from './wild-models.js'
 import { makeExpansionModels } from './expansion-models.js'
@@ -55,6 +56,7 @@ export function makeWorld(canvas, quiet) {
     all = []
   const modelMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 26, specular: 0x14131a })
   const sail = harbor(scene, modelMat)
+  const obstacles = hazardRenderer(land.island, modelMat)
   const shopMat = modelMat.clone()
   shopMat.map = storefronts()
   for (const [k, g] of Object.entries(geo))
@@ -170,6 +172,7 @@ export function makeWorld(canvas, quiet) {
     if (particles.length > 160) particles.splice(0, particles.length - 160)
   }
   function effect(run, ev) {
+    if (ev.type === 'smash') emit(ev.it.x, 1, ev.it.z, 1.6, 16)
     if (ev.type === 'grab' && ev.it.tier >= 3 && !quiet)
       inhale = Math.max(inhale, biteDuration(ev.it.tier) - ev.it.age)
     if (ev.type === 'spring' || ev.type === 'magnet') emit(run.x, run.r, run.z, run.r, 28)
@@ -237,12 +240,15 @@ export function makeWorld(canvas, quiet) {
     const x = run.x * (1 - ascend),
       z = run.z * (1 - ascend)
     const jump = Math.max(0, 1 - run.grew / 0.74) * 0.36
+    const bump = quiet || run.sticky || run.skid || run.bumpAge >= 0.26
+      ? 0 : Math.sin(PI * run.bumpAge / 0.26) * (run.map === 4 ? 2 : 1)
     const sway = quiet ? 0 : Math.sin(t * 3.43)
     const y =
       r * (1.021 + Math.abs(Math.sin(walk)) * 0.129 * move + jump) +
       home * (0.375 + sway * 0.058) +
       ascend * 24 +
-      leap * Math.min(3, r * 1.921)
+      leap * Math.min(3, r * 1.921) +
+      bump * r * 0.56
     const field = Math.max(1, 0.792 / aspect)
     const heroField = Math.max(1, 0.697 / aspect)
     scale = mix(scale, run.r, unit(dt, 5))
@@ -334,7 +340,7 @@ export function makeWorld(canvas, quiet) {
       yaw,
       move,
       open: 1 - 0.924 * snap,
-      bounce,
+      bounce: bounce + bump * 0.12,
       roll: rocking,
       walk,
       hover: home,
@@ -482,8 +488,7 @@ export function makeWorld(canvas, quiet) {
         rx -= f * 1.2
         s *= (1 - a) * (0.99 + 0.18 * arc)
       }
-      if ((it.dx || it.dz) && !it.state)
-        s *= clamp((31.5 - Math.max(Math.abs(ox), Math.abs(oz))) / 1.84, 0.001, 1)
+      if ((it.dx || it.dz) && !it.state) s *= carScale(ox, oz)
       const cs = s
       instance(batches[kind], ox, oy, oz, cs, rx, ay, rz, cs * sy)
       if (it.state === 0) {
@@ -491,6 +496,7 @@ export function makeWorld(canvas, quiet) {
         instance(shades, ox, 0.016, oz, size, -PI / 2, ay, 0, size, 1)
       }
     }
+    obstacles(run, shades, quiet, home)
     for (const b of all) b.instanceMatrix.needsUpdate = true
     for (let i = 0; i < streaks.length; i++) {
       const st = streaks[i]
@@ -507,8 +513,8 @@ export function makeWorld(canvas, quiet) {
       st.scale.set(0.039 * r, 0.039 * r, r * (0.689 + 0.171 * Math.sin(i)))
     }
     const pulse = run.grew < 0.63
-    ring.material.color.set(run.pull ? 0xff2185 : run.onLava ? 0xffa11a : 0xfffbc3)
-    ring.visible = (run.pull > 0 || run.onLava || dash || pulse) && !end && !quiet
+    ring.material.color.set(run.sticky ? 0xbe44ff : run.skid ? 0x65ffff : run.pull ? 0xff2185 : run.onLava ? 0xffa11a : 0xfffbc3)
+    ring.visible = (run.sticky > 0 || run.skid > 0 || run.pull > 0 || run.onLava || dash || pulse) && !end && !quiet
     ring.position.set(x, 0.075, z)
     ring.scale.setScalar(
       run.r * (pulse ? 1 + run.grew * 4 : run.pull ? 2.34 + 0.14 * Math.sin(t * 9) : 1.974),

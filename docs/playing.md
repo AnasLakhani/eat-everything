@@ -14,9 +14,24 @@ For the standalone iPhone version, open [the Xcode project](../ios/EatEverything
 
 Your first move or dash starts the countdown. It keeps running through the chase, even when you stop moving. Pause the game or switch tabs to freeze the clock. Catching the target stops the clock immediately.
 
+In Snack City, dodge moving cars at sizes 1 and 2. A hit bounces you back and ends an active dash. You keep your size and XP. Parked cars stay harmless. At size 3 you can eat both moving and parked cars.
+
 In Snack City, look for the giant burger and pink donut across the first intersection. Every neighborhood has burger, donut, pizza, fries and soda shops. You can eat the whole storefront at size 4. Follow the center road north to watch the tugboats. They also sail around Jungle, Antarctica and Candy Cove. The boats stay offshore and don't count toward your XP or the win condition.
 
 The clock turns red with ten seconds left. Listen for a tick during the last five seconds. If the timer reaches zero, **Try again** starts the same level with the same character and a full clock. You keep the XP and badges you earned. Only a win opens the next island.
+
+## Island obstacles
+
+Outside Snack City, watch for red-and-white rings. At **size 4** the rings disappear and you can smash through obstacles. Hits cost no XP or size, but the clock keeps ticking.
+
+| Island | What to watch for | How to dodge |
+| --- | --- | --- |
+| Jungle | Rolling logs knock you back. | Jump over them using the flowers. |
+| Antarctica | Ice blocks send you skidding in the arrow’s direction. | Dash to regain control. |
+| Candy Cove | Purple gum slows you down. | Dash across it or use Dash to break free. |
+| Pepper Peak | Vents launch you when they erupt. | Watch for an expanding ring. Cross when the vent goes dark. |
+| Moon Base | Black holes pull you off course. | Steer away or dash to jump over the pull. |
+| Christmas Village | Toy trains push you along their route. | Cross behind the last gift wagon. |
 
 ## XP, ranks and achievements
 

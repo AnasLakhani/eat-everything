@@ -1,6 +1,7 @@
 import { pages, pageBody } from './legal.js'
 import { makeWorld } from './world.js'
 import { clamp, Run } from './island.js'
+import { crushLevel } from './hazards.js'
 import { maps, heroes, campaign } from './adventure.js'
 import {
   restore,
@@ -115,7 +116,7 @@ function buttons() {
   el('heroCount').textContent =
     heroes.filter((_, i) => permitted(profile, 'character', i)).length + '/' + heroes.length
   el('mapCount').textContent = maps.filter((_, i) => permitted(profile, 'map', i)).length + '/' + maps.length
-  el('guideTip').textContent = run.stage.tip
+  el('guideTip').textContent = run.stage.dodge ?? run.stage.tip
   el('playerName').textContent = run.hero.name
   el('perk').textContent = run.hero.ability
   canvas.setAttribute('aria-label', run.hero.name + ' in ' + run.stage.name)
@@ -214,7 +215,8 @@ function show(name, i = 0) {
         dash +
         ' for a boost. ' +
         stage.tip +
-        '.</p><p>Reach size 6 and <strong>' +
+        (stage.dodge ? '. ' + stage.dodge + ' until size 4. Then smash through!' : '.') +
+        '</p><p>Reach size 6 and <strong>' +
         stage.goal.toLowerCase().replace('!', '') +
         '</strong> before time runs out' +
         (clearedMap(profile, run.map) ? '' : ' to unlock ' + reward) +
@@ -384,6 +386,11 @@ function handle() {
       hint('+2 seconds!', true, 0.85)
     }
     if (ev.type === 'dash') sound.dash()
+    if (ev.type === 'bump') sound.bump()
+    if (ev.type === 'hazard') {
+      sound.bump()
+      if (t > messageTime) hint(run.stage.hit, true, 0.8)
+    }
     if (ev.type === 'magnet') {
       sound.jump()
       if (t > messageTime) hint('Magnet!', true, 0.7)
@@ -396,7 +403,8 @@ function handle() {
       setLevel()
       sound.up()
       el('floats').replaceChildren()
-      hint(run.boss ? 'Catch it!' : run.stage.calls[ev.level])
+      const canSmash = run.hazards.length && ev.level === crushLevel
+      hint(run.boss ? 'Catch it!' : canSmash ? 'Smash through!' : run.stage.calls[ev.level])
       if (!reduced) el('flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 362 })
     }
     if (ev.type === 'timeout') {

@@ -19,7 +19,7 @@ export function lava(x, z) {
 }
 export const spiral = (d, i) => (i * tau) / 6 + d * 0.047
 export const orbitLanes = [7, 16, 25, 31]
-export function expansionLayout(map, rnd, put, food) {
+export function expansionLayout(map, rnd, put, food, hazards) {
   const candy = map === 3,
     pepper = map === 4
   const sets = map === christmas
@@ -34,6 +34,9 @@ export function expansionLayout(map, rnd, put, food) {
     const clear = [0.42, 0.57, 0.85, 2.38, 2.88][tier]
     if (Math.hypot(x, z) < 1.85) return
     if (candy && swirlPads.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < (clear + 1.84) ** 2)) return
+    // Keep the permanent gum patches and vent mouths visible under the moving camera.
+    if ((candy || pepper) && tier < 3 &&
+      hazards.some(h => (x - h.x) ** 2 + (z - h.z) ** 2 < (h.radius + clear) ** 2)) return
     if (spots.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (clear + o.clear) ** 2)) return
     const s = 0.91 + rnd() * 0.155
     const kind = sets[tier][Math.floor(rnd() * sets[tier].length)]
@@ -67,13 +70,13 @@ export function expansionLayout(map, rnd, put, food) {
     ring(3, 12, 8, tau / 16)
     ring(3, 21, 8, tau / 16)
     ring(2, 7.5, 16, tau / 32)
-    ring(2, 24.6, 32, tau / 64)
+    ring(2, 23.5, 32, tau / 64)
     for (let i = 0; i < 8; i++) {
       const a = i * tau / 8
       for (let d = 2; d < 32; d += 1.42) place(0, d * Math.cos(a), d * Math.sin(a))
     }
-    ring(1, 5.5, 20, 0.12)
-    ring(1, 15.5, 52, 0.11)
+    ring(1, 6.25, 20, 0.12)
+    ring(1, 14.45, 52, 0.11)
     ring(2, 17.8, 36, 0.04)
     ring(1, 32.2, 66, 0)
   } else if (candy) {

@@ -1,5 +1,6 @@
 import { heroes, maps, wildLayout, flowers, icy, chasePoint } from './adventure.js'
 import { expansionLayout, lava, swirlPads } from './expansion.js'
+import { makeHazards, stepHazards, crushLevel } from './hazards.js'
 // The simulation has no DOM or renderer dependency. One world unit is about a metre.
 export const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n))
 export const mix = (a, b, f) => a + (b - a) * f
@@ -17,6 +18,8 @@ export const levels = [
   { mass: 1040, size: 5.86, speed: 18, eats: 'The island', next: 'Catch the burger!' },
 ]
 export const dashTime = 2.25
+// Traffic shrinks away at the shore before wrapping to the opposite road.
+export const carScale = (x, z) => clamp((31.5 - Math.max(Math.abs(x), Math.abs(z))) / 1.84, 0.001, 1)
 // Only the visual swallow is delayed. Collision, mass and XP settle on contact.
 export const biteDuration = (tier) => tier === 4 ? 0.46 : tier === 3 ? 0.38 : 0.265
 const snacks = ['burger', 'donut', 'fries', 'pizza', 'soda']
@@ -25,7 +28,7 @@ const streets = [-21, 0, 21]
 const biteXP = [1, 2, 4, 8, 12],
   calories = [1, 3, 8, 21, 47]
 
-export function populate(seed = 1, map = 0) {
+export function populate(seed = 1, map = 0, hazards = makeHazards(map)) {
   const rnd = random(seed),
     items = []
   const pick = (list) => list[Math.floor(rnd() * list.length)]
@@ -50,7 +53,7 @@ export function populate(seed = 1, map = 0) {
     return obj
   }
   if (map) {
-    if (map >= 3) expansionLayout(map, rnd, put, maps[map].food)
+    if (map >= 3) expansionLayout(map, rnd, put, maps[map].food, hazards)
     else wildLayout(map, rnd, put)
     return items
   }
@@ -184,7 +187,10 @@ export class Run {
     this.stage = maps[map]
     this.character = character
     this.hero = heroes[character]
-    this.items = populate(seed, map)
+    this.hazards = makeHazards(map)
+    this.items = populate(seed, map, this.hazards)
+    this.hazardTime = 0
+    this.sticky = this.skid = 0
     this.spring = 0
     this.extraTime = 0
     this.padTimer = 0
@@ -214,6 +220,7 @@ export class Run {
       t: 0,
       boost: 0,
       cool: 0,
+      bumpAge: 1,
       warning: 0,
       bite: 1,
       grew: 5,
@@ -245,6 +252,7 @@ export class Run {
     if (this.finish || this.expired || this.cool > 0) return false
     this.cool = this.hero.cool
     this.dashes++
+    this.sticky = this.skid = 0
     this.boost = this.hero.phase ? 0.5 : 0.36
     if (this.map === 5) this.spring = 0.6
     this.started = true
@@ -274,6 +282,10 @@ export class Run {
     this.events.push({ type: 'grab', it, xp, dashing: !!this.boost, comboUp: this.combo > previousCombo && this.combo })
     if (!this.boss && this.mass >= this.nextMass) {
       this.level++
+      if (this.level === crushLevel) {
+        this.sticky = this.skid = 0
+        this.bumpAge = 1
+      }
       this.grew = 0
       this.events.push({ type: 'grow', level: this.level })
       if (this.level === levels.length - 1) {
@@ -385,12 +397,18 @@ export class Run {
       this.events.push({ type: 'spring' })
     }
     this.sliding = this.map === 2 && this.started && !this.finish && icy(this.x, this.z)
+    // Let the initial recoil play out even if the player holds forward.
+    this.bumpAge += dt
+    this.skid = Math.max(0, this.skid - dt)
+    this.sticky = Math.max(0, this.sticky - dt)
+    const recoiling = this.bumpAge < 0.12 && !this.boost && !this.sticky && !this.skid
     const speed =
       level.speed *
-      (this.boost ? 2.65 : this.spring ? 1.81 : Math.min(1, len) * (this.sliding ? 1.36 : 1))
-    const f = 1 - Math.exp(-(this.boost ? 23 : this.sliding ? 5 : 13) * dt)
-    this.vx = mix(this.vx, speed * this.hx, f)
-    this.vz = mix(this.vz, speed * this.hz, f)
+      (this.boost ? 2.65 : this.spring ? 1.81 : Math.min(1, len) * (this.sticky ? 0.5 : this.sliding ? 1.36 : 1))
+    const response = this.skid ? 2.3 : recoiling ? 7 : this.boost ? 23 : this.sliding ? 5 : 13
+    const f = 1 - Math.exp(-response * dt)
+    this.vx = mix(this.vx, recoiling ? 0 : speed * this.hx, f)
+    this.vz = mix(this.vz, recoiling ? 0 : speed * this.hz, f)
     if (!this.finish) {
       this.x += this.vx * dt
       this.z += this.vz * dt
@@ -449,10 +467,36 @@ export class Run {
           this.hero.reach *
           (this.pull ? 1.6 : 1)
         if (d2 <= reach * reach && this.started) this.grab(o)
+      } else if (this.map === 0 && (o.dx || o.dz) && this.started) {
+        // Re-arm only after the car clears the player, even if it pushes them into a wall.
+        if (o.bumped) {
+          if (d2 > 16) o.bumped = false
+        } else if (d2 <= 16 && this.bumpAge >= 0.7) this.bumpCar(o)
       } else if (o.tier < 3 && d2 < (this.r * 0.68 + o.r * 0.76) ** 2) {
         this.warn(o)
       }
     }
+    if (this.hazards.length && this.started && !this.finish) stepHazards(this, dt)
+  }
+  bumpCar(car) {
+    // A rounded 3.1 x 1.6 footprint follows the lane. Use the nearest point
+    // along the car so a side swipe pushes sideways, not down the road.
+    const scale = carScale(car.x, car.z)
+    if (scale < 0.5) return
+    const half = 0.75 * scale
+    const x = this.x - car.x, z = this.z - car.z
+    const nx = car.dx ? x - clamp(x, -half, half) : x
+    const nz = car.dz ? z - clamp(z, -half, half) : z
+    const distance = Math.hypot(nx, nz)
+    if (distance > 0.8 * scale + this.r * 0.72) return
+    if (nx * (this.vx - car.dx) + nz * (this.vz - car.dz) > 0) return
+    car.bumped = true
+    this.bumpAge = 0
+    this.boost = 0
+    this.vx = 18 * (distance ? nx / distance : Math.sign(car.dx))
+    this.vz = 18 * (distance ? nz / distance : Math.sign(car.dz))
+    this.events.push({ type: 'bump', it: car })
+    this.warn(car)
   }
   warn(o) {
     if (this.warning <= 0 && this.started && this.grew > 1.15 && !this.finish) {

@@ -131,6 +131,14 @@ function motion(jump) {
   return finish(0.54)
 }
 
+function bump() {
+  const { tone, noise, finish } = clip(215)
+  noise(0, 890, 560, 0.25, 9)
+  tone(0, 138, 0.72, 40, 290, 16)
+  tone(10, 425, 0.36, 42, -230, 30)
+  return finish(0.49)
+}
+
 function gulp() {
   const { noise, tone, finish } = clip(780)
   noise(0, 490, 450, 0.58, 100, 94)
@@ -155,5 +163,6 @@ export const effects = {
   timeUp: () => chime([587, 440, 330], 136, 98, 0.46),
   jump: () => motion(true),
   dash: () => motion(false),
+  bump,
   gulp,
 }

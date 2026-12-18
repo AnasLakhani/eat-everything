@@ -78,6 +78,10 @@ export function gameActions(count) {
             break
           case 'island': count('round', 'won'); break
           case 'timeout': count('round', 'timed_out'); break
+          // Local obstacle feedback doesn't send new labels to the counts receiver.
+          case 'hazard':
+          case 'smash':
+          case 'bump': break
           default: count('gameplay', ev.type)
         }
       }

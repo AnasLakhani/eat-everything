@@ -109,3 +109,75 @@ test('traffic stays in its lanes, with intersections clear of crossing cars', ()
       }
   }
 })
+
+function trafficRun(size, dx, dz) {
+  const r = new Run(7)
+  const car = r.items.find((o) => o.dx === dx && o.dz === dz)
+  Object.assign(r, { level: size - 1, mass: levels[size - 1].mass, r: levels[size - 1].size, items: [car] })
+  car.x = car.z = 0
+  return r
+}
+
+test('moving cars bounce sizes 1 and 2 away on either axis, even against held input', () => {
+  for (const size of [1, 2]) {
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const r = trafficRun(size, x * 3.73, z * 3.73)
+      r.x = x * 2
+      r.z = z * 2
+      r.step(0.01, -x, -z)
+      drive(r, -x, -z, 0.12)
+      assert.ok(r.x * x + r.z * z > 3)
+      assert.equal(r.items[0].state, 0)
+      assert.equal(r.xp, 0)
+      assert.equal(r.mass, levels[size - 1].mass)
+      drive(r, -x, -z, 1.2)
+      assert.ok(r.x * x + r.z * z < 0, 'steering recovers')
+      assert.equal(r.events.filter(e => e.type === 'bump').length, 1)
+    }
+  }
+})
+
+test('a side impact interrupts a dash and the same car cannot keep shoving a stationary player', () => {
+  const r = trafficRun(2, 3.73, 0)
+  r.z = 1.6
+  r.dash()
+  r.step(0.01)
+  assert.equal(r.boost, 0)
+  assert.ok(r.vz > 0)
+  assert.equal(r.vx, 0)
+  const idle = trafficRun(1, 3.73, 0)
+  idle.started = true
+  idle.x = 2
+  drive(idle, 0, 0, 2)
+  assert.equal(idle.events.filter(e => e.type === 'bump').length, 1)
+  assert.ok(idle.x > 3 && idle.x < 5)
+})
+
+test('parked cars, passing traffic before play and departing cars cannot push the player', () => {
+  const r = trafficRun(1, 3.73, 0)
+  r.x = 1
+  drive(r, 0, 0, 0.5)
+  r.started = true
+  drive(r, 0, 0, 0.5)
+  assert.equal(r.x, 1)
+  const parked = new Run(7)
+  parked.items = [parked.items.find(o => o.kind === 'cab' && !o.dx && !o.dz)]
+  parked.x = parked.items[0].x
+  parked.z = parked.items[0].z
+  drive(parked, 1, 0, 0.2)
+  assert.ok(!parked.events.some(e => e.type === 'bump'))
+})
+
+test('size 3 can eat traffic immediately, even during recovery from a hit', () => {
+  const r = trafficRun(2, 0, 3.73)
+  r.z = 2
+  r.step(0.01, 0, -1)
+  assert.equal(r.bumpAge, 0)
+  r.mass = levels[2].mass - 1
+  r.grab({ tier: 0, state: 0 })
+  r.step(0.01)
+  assert.equal(r.level, 2)
+  assert.equal(r.items[0].state, 1)
+  assert.equal(r.events.filter(e => e.type === 'bump').length, 1)
+  assert.equal(r.xp, 5)
+})
