@@ -4,6 +4,18 @@ import { Run } from '../src/island.js'
 import { christmas, campaign, maps, west } from '../src/adventure.js'
 import { bank, restore, select, startReceipt } from '../src/progress.js'
 import { choices, results } from '../src/choices.js'
+import { bake } from '../src/mesh.js'
+import { westModels } from '../src/west-models.js'
+
+test('every Wild West model has finite vertices and a valid bounding sphere', () => {
+  for (const [name, make] of Object.entries(westModels)) {
+    const geometry = bake(make)
+    assert.ok(geometry.attributes.position.array.every(Number.isFinite), name + ' has invalid vertices')
+    geometry.computeBoundingSphere()
+    const { radius } = geometry.boundingSphere
+    assert.ok(Number.isFinite(radius) && radius > 0, name + ' has invalid bounds')
+  }
+})
 
 test('Wild West opens on a fresh save and pays Gold rush once without changing other clears', () => {
   assert.ok(select(restore(), 'map', west))

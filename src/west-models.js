@@ -73,8 +73,8 @@ function pie(p) {
   }
 }
 function beans(p) {
-  tube(p, 0xdce4ef, 0, 0.37, 0.329, 0.72)
-  tube(p, red, 0, 0.36, 0.334, 0.57)
+  tube(p, 0xdce4ef, 0, 0.37, 0, 0.329, 0.72)
+  tube(p, red, 0, 0.36, 0, 0.334, 0.57)
   tube(p, dark, 0, 0.735, 0, 0.285, 0.04)
   ball(p, cream, 0, 0.362, 0.303, 0.22, 0.18, 0.067)
   for (let i = 0; i < 5; i++)
