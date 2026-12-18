@@ -136,7 +136,7 @@ test('swirls, lava, moon hops, faster growth and phase dashes work only where in
 test('all map props, chase targets and badge stamps exist and fit the mobile renderer', () => {
   const geometry = { ...makeModels(), ...makeWildModels(), ...makeExpansionModels() }
   for (const b of badges) assert.ok(b.art === 'clock' || geometry[b.art])
-  assert.equal(badges.length, 13)
+  assert.equal(badges.length, 14)
   for (const [i, m] of maps.entries()) {
     assert.ok(geometry[m.boss])
     assert.equal(new Set(m.food).size, 4)

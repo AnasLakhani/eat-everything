@@ -177,11 +177,14 @@ export const campaign = [
   },
 ]
 export const christmas = campaign.length
+export const west = christmas + 1
 export const maps = [
   ...campaign,
   {
     name: 'Christmas Village',
     bonus: 'christmas',
+    clearText: 'Christmas special cleared!',
+    badge: 'Sleigh bells',
     round: true,
     seconds: 40,
     chaseTip: 'Cross the star!',
@@ -194,6 +197,24 @@ export const maps = [
     bg: '#33c19d',
     targets: ['Gifts', 'Trees', 'Houses', 'Big trees', 'Sleigh'],
     calls: ['', 'Eat gifts!', 'Eat trees!', 'Eat houses!', 'Big trees!'],
+  },
+  {
+    name: 'Wild West',
+    bonus: 'west',
+    clearText: 'Wild West cleared!',
+    badge: 'Gold rush',
+    seconds: 35,
+    chaseMass: 1100,
+    chaseTip: 'Cut across Main Street!',
+    goal: 'Catch the Bandit Bean!',
+    tip: 'Horseshoes refill Dash',
+    dodge: 'Dodge tumbleweeds',
+    hit: 'Dash jammed!',
+    boss: 'bandit',
+    food: ['pie', 'corn', 'beans', 'watermelon'],
+    bg: '#ffb942',
+    targets: ['Barrels', 'Wagons & cacti', 'Frontier shops', 'Towers & mesas', 'Bandit Bean'],
+    calls: ['', 'Eat barrels!', 'Eat wagons!', 'Eat shops!', 'Eat towers!'],
   },
 ]
 export const flowers = [
@@ -328,6 +349,8 @@ export function wildLayout(map, rnd, put) {
   }
 }
 export function chasePoint(map, a) {
+  // The two loops meet at the star in the middle of Main Street.
+  if (map === west) return [24 * Math.sin(a), 13.5 * Math.sin(2 * a)]
   if (map === christmas) {
     const r = 18 - 6 * Math.sin(5 * a)
     return [r * Math.cos(a), r * Math.sin(a)]

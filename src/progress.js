@@ -29,7 +29,7 @@ export const badges = [
   badge('Fast food', 'Win with 10 seconds left', 'clock', 250, 'spare', 10),
   badge('No rush', 'Win without dashing', 'melon', 300, 'noDash'),
   badge('Bottomless', 'Eat 2,000 things', 'planet', 500, 'bites', 2000),
-  badge('Sleigh bells', 'Beat Christmas Village', 'sleigh', 500, 'christmas'),
+  ...maps.filter(m => m.bonus).map(m => badge(m.badge, 'Beat ' + m.name, m.boss, 500, m.bonus)),
 ]
 export const progress = (p, b) =>
   Math.min(b.target, typeof b.field === 'number' ? Number(b.field < p.cleared) : p[b.field])
@@ -58,6 +58,7 @@ export function restore(data, legacy) {
     xp: safe(data?.xp),
     cleared: Math.min(campaign.length, safe(data?.cleared)),
     christmas: data?.christmas === 1 ? 1 : 0,
+    west: data?.west === 1 ? 1 : 0,
     bites: safe(data?.bites),
     dashBites: safe(data?.dashBites),
     chain: safe(data?.chain),

@@ -9,6 +9,7 @@ private struct GameSave: Codable {
     let xp: Int?
     let cleared: Int?
     let christmas: Int?
+    let west: Int?
     let bites: Int?
     let dashBites: Int?
     let chain: Int?
@@ -22,14 +23,28 @@ private struct GameSave: Codable {
 
 final class GameBridge: NSObject, WKScriptMessageHandler {
     private let saveKey = "eat-everything.adventure.1"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        super.init()
+    }
+
     var onFailure: (() -> Void)?
     var onReady: (() -> Void)?
 
     var savedJSON: String {
-        guard let data = UserDefaults.standard.data(forKey: saveKey),
+        guard let data = defaults.data(forKey: saveKey),
               let save = try? JSONDecoder().decode(GameSave.self, from: data),
               let json = try? JSONEncoder().encode(save) else { return "null" }
         return String(decoding: json, as: UTF8.self)
+    }
+
+    func save(_ profile: [String: Any]) {
+        guard let json = try? JSONSerialization.data(withJSONObject: profile),
+              let save = try? JSONDecoder().decode(GameSave.self, from: json),
+              let data = try? JSONEncoder().encode(save) else { return }
+        defaults.set(data, forKey: saveKey)
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -37,11 +52,7 @@ final class GameBridge: NSObject, WKScriptMessageHandler {
               let body = message.body as? [String: Any], let action = body["action"] as? String else { return }
         switch action {
         case "save":
-            guard let profile = body["profile"] as? [String: Any],
-                  let json = try? JSONSerialization.data(withJSONObject: profile),
-                  let save = try? JSONDecoder().decode(GameSave.self, from: json),
-                  let data = try? JSONEncoder().encode(save) else { return }
-            UserDefaults.standard.set(data, forKey: saveKey)
+            if let profile = body["profile"] as? [String: Any] { save(profile) }
         case "ready": onReady?()
         case "failed": onFailure?()
         case "dash": UIImpactFeedbackGenerator(style: .light).impactOccurred()

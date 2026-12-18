@@ -204,7 +204,7 @@ function show(name, i = 0) {
     const dash = phone
       ? 'Tap <strong>Dash</strong> with a second finger'
       : 'Tap <strong>Dash</strong> or press Space'
-    const reward = stage.bonus ? 'the Sleigh bells badge' :
+    const reward = stage.bonus ? 'the ' + stage.badge + ' badge' :
       heroes[heroFor(run.map)]?.name ?? campaign[run.map + 1]?.name ?? 'the Space ace badge'
     const instruction = isHelp
       ? '<p>' +
@@ -386,6 +386,10 @@ function handle() {
       hint('+2 seconds!', true, 0.85)
     }
     if (ev.type === 'dash') sound.dash()
+    if (ev.type === 'horseshoe') {
+      sound.bell()
+      if (t > messageTime) hint('Dash ready!', true, 0.66)
+    }
     if (ev.type === 'bump') sound.bump()
     if (ev.type === 'hazard') {
       sound.bump()

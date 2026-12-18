@@ -28,6 +28,16 @@ function log(p) {
   }
 }
 
+function tumbleweed(p) {
+  ball(p, 0x8c3812, 0, 0, 0, 0.73, 0.73, 0.73, 9)
+  for (let i = 0; i < 9; i++) {
+    const twig = group(p)
+    twig.rotation.set(i * 1.37, i * 0.78, i * 0.57)
+    hoop(twig, i % 2 ? 0xffb22f : 0xb55716, 0, 0, 0, 0.88, 0.08, 9)
+    box(twig, 0xe57821, 0, 0.74, 0, 1.38, 0.1, 0.1).rotation.z = 0.3
+  }
+}
+
 function ice(p) {
   box(p, 0x1384dc, 0, 0.83, 0, 1.93, 1.54, 1.99, 0.34)
   box(p, 0x49e3ff, 0, 1.08, 0, 1.99, 1.35, 2.04, 0.28)
@@ -116,7 +126,7 @@ function warning(p) {
 // Lazily bake only the active island's models, then reuse their instanced meshes.
 export function hazardRenderer(parent, material) {
   const shapes = {
-    log, ice, gum, vent, jet, well, warning,
+    log, ice, gum, vent, jet, well, warning, tumbleweed,
     engine: p => train(p, true),
     wagon: p => train(p, false),
     steam: p => ball(p, white, 0, 0, 0, 1, 1, 1, 8),
@@ -136,7 +146,9 @@ export function hazardRenderer(parent, material) {
       const { kind, x, z, angle } = h
       const rolling = kind === 'log'
       const swell = kind === 'gum' ? 1 + 0.065 * Math.sin(t * 4 + x) : 1
-      draw(kind, x, rolling ? 0.76 : 0, z, swell, rolling ? t * h.speed / 0.68 : 0,
+      if (kind === 'tumbleweed')
+        draw(kind, x, 1 + 0.26 * Math.abs(Math.sin(t * 8)), z, 1, 0, 0, quiet ? 0 : angle)
+      else draw(kind, x, rolling ? 0.76 : 0, z, swell, rolling ? t * h.speed / 0.68 : 0,
         kind === 'well' ? 2.5 * t : angle)
       instance(shades, x, 0.019, z, 3.4, -Math.PI / 2, angle)
       if (kind === 'engine' && !quiet) {

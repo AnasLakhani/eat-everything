@@ -1,5 +1,5 @@
 // Shared by the game and the receiver. Only these fixed labels may leave the game.
-export const islands = ['Snack City', 'Jungle', 'Antarctica', 'Candy Cove', 'Pepper Peak', 'Moon Base', 'Christmas Village']
+export const islands = ['Snack City', 'Jungle', 'Antarctica', 'Candy Cove', 'Pepper Peak', 'Moon Base', 'Christmas Village', 'Wild West']
 const heroes = ['Munch', 'Sprout', 'Flurry', 'Nova', 'Taffy', 'Orbit']
 const tiles = [...islands, ...heroes]
 export const labels = {
@@ -19,11 +19,11 @@ export const labels = {
   unlocked: tiles,
   badge: ['First bites', 'Combo chef', 'Dash diner', 'Burger bandit', 'Jungle king',
     'Ice breaker', 'Cake thief', 'Hot stuff', 'Space ace', 'Fast food', 'No rush',
-    'Bottomless', 'Sleigh bells'],
+    'Bottomless', 'Sleigh bells', 'Gold rush'],
   control: ['start_keyboard', 'start_monster', 'steer_touch', 'steer_mouse', 'steer_keyboard',
     'steer_stop', 'dash_keyboard', 'dash_blocked', 'pause_keyboard', 'resume_keyboard',
     'dismiss', 'sound_on', 'sound_off', 'pause_auto', 'resumed'],
-  gameplay: ['dash', 'bell', 'magnet', 'spring', 'large', 'ice', 'lava', 'chase', 'bite',
+  gameplay: ['dash', 'bell', 'horseshoe', 'magnet', 'spring', 'large', 'ice', 'lava', 'chase', 'bite',
     'dash_bite', 'chomp', 'size_2', 'size_3', 'size_4', 'size_5', 'size_6',
     'combo_2', 'combo_3', 'combo_4', 'combo_5', 'rank_up'],
   item: ('aqua banana beacon berry blueDrop bongo burger burgerShop cab cabin cactus cactusBloom ' +
@@ -31,7 +31,8 @@ export const labels = {
     'donutShop drop festiveTree fries friesShop gift gingerHouse gingerbread glacier goldBell greenGift ' +
     'hut hydrant igloo kapok lab lolly macaron mango melon mini moonCheese moonPie palm peak pepper ' +
     'peppermint pine pineapple pizza pizzaShop planet pop rocket satellite sauce scoop shroom sky sled ' +
-    'snowman soda sodaShop starCandy taco tacoStand temple tomato volcano wrapped').split(' '),
+    'snowman soda sodaShop starCandy taco tacoStand temple tomato volcano wrapped ' +
+    'pie beans watermelon horseshoe barrel wagon sheriff bank waterTower mesa').split(' '),
   xp: ['earned', 'bonus'],
   system: ['ready', 'background', 'foreground', 'startup_failed', 'runtime_error', 'save_failed'],
 }

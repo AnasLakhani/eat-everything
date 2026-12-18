@@ -268,6 +268,10 @@ export class Run {
       this.extraTime += 2
       this.events.push({ type: 'bell' })
     }
+    if (it.kind === 'horseshoe') {
+      this.cool = 0
+      this.events.push({ type: 'horseshoe' })
+    }
     this.count++
     this.chain++
     this.longest = Math.max(this.chain, this.longest)
@@ -314,7 +318,7 @@ export class Run {
     b.time += dt
     const speed = mix(17.7, 7.5, clamp((b.time - 5) / 7))
     if (this.map) {
-      b.offset += (dt * speed * this.clockwise) / [0, 23, 28, 26, 26, 39, 29][this.map]
+      b.offset += (dt * speed * this.clockwise) / [0, 23, 28, 26, 26, 39, 29, 27][this.map]
       const [x, z] = chasePoint(this.map, b.offset)
       b.x = x
       b.z = z

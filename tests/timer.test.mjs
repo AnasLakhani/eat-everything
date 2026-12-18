@@ -6,7 +6,7 @@ import { maps } from '../src/adventure.js'
 test('the countdown waits for movement or dash, then keeps ticking when stopped', () => {
   assert.deepEqual(
     maps.map((stage) => stage.seconds),
-    [45, 35, 30, 30, 28, 26, 40],
+    [45, 35, 30, 30, 28, 26, 40, 35],
   )
   for (const [map, stage] of maps.entries()) {
     const run = new Run(42, map)

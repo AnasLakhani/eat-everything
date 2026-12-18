@@ -1685,28 +1685,28 @@ dialog[data-dialog] {
 #app[data-map='6'] #maps .badge {
   background: linear-gradient(#a8f6f0, #008459);
 }
-.map .tile.holiday {
+.map .tile.christmas {
   background: linear-gradient(105deg, #e0fff2, #fff9da);
   border-color: #093e36;
   box-shadow: 0 4px #093e36;
 }
-.map .tile.holiday[aria-pressed='true'] {
+.map .tile.christmas[aria-pressed='true'] {
   box-shadow: inset 0 0 0 3px #ffd12e, 0 4px #093e36;
 }
-.holiday .art {
+.christmas .art {
   background: radial-gradient(ellipse at 50% 70%, #84edd2, #00684d);
 }
-.holiday .art::after {
+.christmas .art::after {
   content: '';
   position: absolute;
   inset: 0 0 0 auto;
   width: 5px;
   background: repeating-linear-gradient(35deg, #fff9e2 0 5px, #e52447 5px 10px);
 }
-.holiday .details b {
+.christmas .details b {
   color: #b51135;
 }
-.holiday i {
+.christmas i {
   background: #ffda36;
 }
 
@@ -1719,3 +1719,22 @@ dialog[data-dialog] {
 .policy summary { cursor: pointer; padding: 9px 8px; color: #422581; font-weight: 900; }
 .policy h3 { margin: 16px 0 4px; font-size: 18px; }
 .policy p { font-size: 16px; font-weight: 600; line-height: 1.5; }
+
+#app[data-map='7'] #maps .badge,
+.west .art {
+  background: linear-gradient(#ffdc79, #f78138);
+}
+.map .tile.west {
+  background: linear-gradient(105deg, #ffe1a7, #fff7d8);
+  border-color: #6c301d;
+  box-shadow: 0 4px #6c301d;
+}
+.map .tile.west[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px #ffac18, 0 4px #6c301d;
+}
+.west .details b {
+  color: #8d341b;
+}
+.west i {
+  background: #ffbb34;
+}

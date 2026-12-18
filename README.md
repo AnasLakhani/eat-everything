@@ -14,7 +14,7 @@
 
 Start with fries and donuts. Grow big enough to swallow cars, shops and eventually whole towers. When the Mega Burger starts running, cut across the block to catch it.
 
-Eat Everything is a mobile-friendly Three.js arcade game with six playable monsters, 13 achievements and seven islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
+Eat Everything is a mobile-friendly Three.js arcade game with six playable monsters, 14 achievements and eight islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
 
 ## Play a round
 
@@ -22,7 +22,7 @@ Eat Everything is a mobile-friendly Three.js arcade game with six playable monst
 - **Computer** — Use WASD, the arrow keys or hold the mouse button to steer. Press Space to dash and Escape to pause.
 - **Offline** — Download [the repository ZIP](https://github.com/AnasLakhani/eat-everything/archive/refs/heads/main.zip), extract it and open `dist/eat-everything.html` in a WebGL 2 browser. Everything needed to play is in that file.
 
-Try Christmas Village from the **Levels** menu on your first run. Each golden bell gives you two more seconds to catch the sleigh. For the other islands, see the [level and unlock guide](docs/playing.md#levels-and-rewards).
+Two special islands are open from your first run. In **Levels**, pick **Wild West** to dodge tumbleweeds and chase the Bandit Bean, or **Christmas Village** to collect golden bells and catch the sleigh. For the other islands, see the [level and unlock guide](docs/playing.md#levels-and-rewards).
 
 No sign-in, ads or in-app purchases. Saves stay on the device. The default open-source build has no analytics connection.
 

@@ -1,5 +1,5 @@
 // Obstacle positions drive both the renderer and the physics. Distances are in world units.
-import { christmas } from './adventure.js'
+import { christmas, west } from './adventure.js'
 import { spiral, lavaCenter } from './expansion.js'
 
 const tau = Math.PI * 2
@@ -50,6 +50,12 @@ export function makeHazards(map) {
     orbit('well', 1.15, 7.1, 3, -1.35, 0.22)
     orbit('well', 1.15, 16.3, 5, 2.35, 0.73)
     orbit('well', 1.15, 25.1, 6, -2.9, 0.22)
+  } else if (map === west) {
+    for (const lane of [-25, -14, -3, 3, 14, 25]) {
+      const span = Math.abs(lane) === 25 ? 23 : 31
+      for (const offset of [0, 1])
+        add('tumbleweed', 0.98, { lane, span, speed: Math.sign(lane) * 7.6, phase: lane * 1.9 + offset * span })
+    }
   } else if (map === christmas) {
     for (const [lane, count, speed] of [[4.6, 1, 4.6], [16, 3, -7.2], [25.1, 3, 8]]) {
       for (let i = 0; i < count; i++) {
@@ -71,6 +77,11 @@ function position(h, t) {
     h.warning = cycle >= 1.5 && cycle < 2.5 ? cycle - 1.5 : 0
     h.hot = cycle >= 2.5
     h.jet = h.hot ? Math.min(1, (cycle - 2.5) * 6, (3.6 - cycle) * 6) : 0
+  } else if (h.kind === 'tumbleweed') {
+    const width = h.span * 2
+    h.x = ((h.phase + t * h.speed + h.span) % width + width) % width - h.span
+    h.z = h.lane + 0.51 * Math.sin(h.x * 0.45)
+    h.angle = -t * h.speed
   } else if (h.kind === 'ice') {
     const a = h.phase + 9.8 * t / h.span
     const p = h.span * Math.sin(a)
@@ -135,6 +146,10 @@ export function stepHazards(run, dt) {
     if (h.kind === 'gum') {
       if (run.boost) continue
       run.sticky = 0.56
+    } else if (h.kind === 'tumbleweed') {
+      run.cool = Math.max(run.cool, Math.min(1.4, run.hero.cool))
+      run.vx = Math.sign(h.speed) * 14
+      run.vz *= 0.4
     } else if (h.kind === 'ice') {
       run.skid = 0.42
       run.vx = h.vertical ? run.vx * 0.35 : h.glide * 12

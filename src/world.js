@@ -10,7 +10,7 @@ import { hazardRenderer } from './hazard-models.js'
 import { gallery } from './gallery.js'
 import { makeWildModels } from './wild-models.js'
 import { makeExpansionModels } from './expansion-models.js'
-import { flowers, christmas } from './adventure.js'
+import { flowers, christmas, west } from './adventure.js'
 
 const ease = (x) => {
   x = clamp(x)
@@ -223,8 +223,8 @@ export function makeWorld(canvas, quiet) {
       land.select(run.map)
       for (let i = 0; i < props.length; i++) props[i].children[0].geometry = geo[run.stage.food[i]]
       mega.geometry = geo[run.stage.boss]
-      fog.color.set([0x98e6ff, 0xb7fdd2, 0xb2cafa, 0xffc9eb, 0xffb890, 0x8984e3, 0x93d5f3][run.map])
-      hemi.groundColor.set([0xffddff, 0xffe9bf, 0xbacbff, 0xffd3ec, 0xffbe91, 0xc6bafe, 0xacc6ff][run.map])
+      fog.color.set([0x98e6ff, 0xb7fdd2, 0xb2cafa, 0xffc9eb, 0xffb890, 0x8984e3, 0x93d5f3, 0xffbf77][run.map])
+      hemi.groundColor.set([0xffddff, 0xffe9bf, 0xbacbff, 0xffd3ec, 0xffbe91, 0xc6bafe, 0xacc6ff, 0xffd291][run.map])
     }
     const home = 1 - ease(start),
       end = run.finish
@@ -347,6 +347,7 @@ export function makeWorld(canvas, quiet) {
       lookX: mix(run.hx * move, look.x, home),
       lookY: mix(-run.hz * move, -look.y, home),
       holiday: run.map === christmas,
+      cowboy: run.map === west,
       ending: ascend,
     })
     // Pull the last remaining block of land up to the same mouth the player has been steering.
@@ -460,7 +461,7 @@ export function makeWorld(canvas, quiet) {
         rz = 0.109 * Math.sin(it.phase + t * 2.7)
         rx = kind === 'melon' ? -0.792 : kind === 'pop' || kind === 'banana' ? -0.44 : 0.14
         if (kind === 'melon') oy += 0.183
-        if (kind === 'goldBell') {
+        if (kind === 'goldBell' || kind === 'horseshoe') {
           oy += 0.16
           rx = -0.62
           rz = quiet ? 0 : 0.26 * Math.sin(t * 5)

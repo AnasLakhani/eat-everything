@@ -181,14 +181,14 @@ export function coast(scene) {
       bevelSegments: 3,
       curveSegments: 48,
     })
-    sand.color.set([0xffbb60, 0xf59d42, 0x6397ec, 0xe479af, 0xb33b24, 0x6c4ee1, 0x589ed0][map])
+    sand.color.set([0xffbb60, 0xf59d42, 0x6397ec, 0xe479af, 0xb33b24, 0x6c4ee1, 0x589ed0, 0xa03f28][map])
     if (ground.map) ground.map.dispose()
     ground.map = tex(2048, 2048, map ? (c, w) => paintGround(c, w, map) : streets)
     ground.needsUpdate = true
-    sea.material.color.set([0xffffff, 0x68ffe5, 0xc698fc, 0xcbd1ff, 0xd24c5c, 0x533a97, 0x38679c][map])
+    sea.material.color.set([0xffffff, 0x68ffe5, 0xc698fc, 0xcbd1ff, 0xd24c5c, 0x533a97, 0x38679c, 0x6aeaca][map])
     paintSky(sky.image.getContext('2d'), 1024, 512, map)
     sky.needsUpdate = true
-    cloudMat.color.set([0xf8ffff, 0xfffae3, 0xe5e0ff, 0xfff1fa, 0xffc781, 0xaba3ff, 0xcce9ff][map])
+    cloudMat.color.set([0xf8ffff, 0xfffae3, 0xe5e0ff, 0xfff1fa, 0xffc781, 0xaba3ff, 0xcce9ff, 0xffdfae][map])
   }
   return { island, sea, clouds, hills, water: seaTexture, select }
 }

@@ -1,7 +1,8 @@
 import { PI, random, TAU } from './island.js'
 import { bells } from './expansion.js'
 import { drawExpansion, christmasGround } from './expansion-terrain.js'
-import { maps, lakes, christmas } from './adventure.js'
+import { maps, lakes, christmas, west } from './adventure.js'
+import { westGround } from './west-terrain.js'
 import * as T from 'three'
 export function shore(map) {
   const path = new T.Shape()
@@ -50,7 +51,9 @@ export function paintGround(c, w, map) {
     c.lineWidth = width
     c.stroke()
   }
-  if (map === christmas) {
+  if (map === west) {
+    westGround(c, rnd, blob, line)
+  } else if (map === christmas) {
     christmasGround(c, rnd, blob, line, circle, bells)
   } else if (map >= 3) {
     drawExpansion(c, map, rnd, blob, line, circle)
@@ -234,11 +237,18 @@ export function paintSky(c, w, h, map) {
     ['#782166', '#ff5643', '#ffb347', '#fff376'],
     ['#131347', '#302c87', '#914ae6', '#ff9cdf'],
     ['#0c194a', '#115075', '#55cbbd', '#f1fffc'],
+    ['#3c68bc', '#ff9872', '#ffcd71', '#fff0ab'],
   ][map]
   const g = c.createLinearGradient(0, 0, 0, h)
   colors.forEach((color, i) => g.addColorStop(i / 3, color))
   c.fillStyle = g
   c.fillRect(0, 0, w, h)
+  if (map === west) {
+    c.fillStyle = '#ffef9d'
+    c.beginPath()
+    c.arc(w * 0.72, h * 0.36, h * 0.135, 0, TAU)
+    c.fill()
+  }
   if (map === 5) {
     const rnd = random(42)
     for (let i = 0; i < 530; i++) {

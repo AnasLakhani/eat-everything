@@ -1,4 +1,5 @@
 import { christmasModels } from './christmas-models.js'
+import { westModels } from './west-models.js'
 import { group, box, tube, ball, hoop, bake, stroke } from './mesh.js'
 import { PI, TAU } from './island.js'
 
@@ -286,6 +287,7 @@ function ufo(p) {
 export function makeExpansionModels() {
   const models = {
     ...christmasModels,
+    ...westModels,
     macaron,
     wrapped,
     cupcake,

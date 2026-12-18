@@ -42,7 +42,7 @@ export function choices(type, profile, world) {
         '" aria-pressed="' +
         active +
         '" class="tile ' +
-        (item.bonus ? 'holiday ' : '') + (open ? '' : 'locked') +
+        (item.bonus ? item.bonus + ' ' : '') + (open ? '' : 'locked') +
         '" style="--tone:' +
         item.bg +
         '">' +
@@ -164,7 +164,7 @@ export function results(run, profile, award, world) {
       ? maps[award.next].name + ' unlocked!'
       : 'Next · ' + maps[award.next].name
     : run.stage.bonus
-      ? 'Christmas special cleared!'
+      ? run.stage.clearText
       : 'All ' + campaign.length + ' islands cleared!'
   return `${heading(run.stage.name + ' eaten!')}
     <p class="stats">${run.count} bites · ${run.longest} in a row · ${(Math.floor(run.t * 10) / 10).toFixed(1)}s</p>

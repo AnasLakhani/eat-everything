@@ -2,6 +2,7 @@ import * as T from 'three'
 import { PI, TAU, mix, clamp } from './island.js'
 import { bake, group, ball, box, mesh, plain, shiny, softShadow, tube, stroke } from './mesh.js'
 import { heroes } from './adventure.js'
+import { stetson } from './west-models.js'
 
 // Conform the mouth, tongue and lip to the front of the round body.
 const skin = (x, y) => 0.88 * Math.sqrt(Math.max(0.035, 1 - x * x - (y / 0.947) ** 2))
@@ -29,7 +30,7 @@ function patch(parent, color, w, h, cx, cy, lift, smile = 0) {
   return mesh(parent, geo, plain(color))
 }
 // The six heroes share one knitted cap mesh, with the brim just behind the eyes.
-let cap
+let cap, cowboyHat
 function santaHat(p) {
   const red = 0xf31937, white = 0xfffbef
   tube(p, red, 0, 1.137, -0.18, 0.628, 0.609, 0.28, 20).scale.z *= 0.79
@@ -300,9 +301,14 @@ export function creature(scene, index = 0) {
     ending = 0,
     ground = 0,
     holiday = false,
+    cowboy = false,
   }) {
-    hat.visible = holiday
-    outfit.visible = !(holiday && index === 3)
+    hat.visible = holiday || cowboy
+    if (cowboy) {
+      cowboyHat ??= bake(p => stetson(group(p, 0, 1.075, -0.24)))
+      hat.geometry = cowboyHat
+    } else hat.geometry = cap
+    outfit.visible = !(hat.visible && index === 3)
     root.position.set(x, y, z)
     root.scale.setScalar(r)
     shadow.position.set(x, ground + 0.032, z)

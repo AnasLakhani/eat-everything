@@ -29,7 +29,7 @@ test('every new island starts safe and has a distinct obstacle', () => {
     assert.equal(r.events.length, 0)
     for (const h of r.hazards) assert.ok(Math.hypot(h.x, h.z) > h.radius + 2)
   }
-  assert.equal(kinds.size, 6)
+  assert.equal(kinds.size, 7)
 })
 
 test('rolling logs push the monster away but a spring jump clears them', () => {

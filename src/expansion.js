@@ -1,6 +1,7 @@
-import { christmas } from './adventure.js'
+import { christmas, west } from './adventure.js'
 
 export const bells = [[0, -10], [10, 0], [0, 10], [-10, 0]]
+export const horseshoes = [[0, -9], [9, 0], [0, 9], [-9, 0], [-14, -14], [14, -14], [14, 14], [-14, 14]]
 // The same coordinates drive the ground art, food trails and player bonuses.
 const tau = 2 * Math.PI
 export const swirlPads = [
@@ -22,15 +23,17 @@ export const orbitLanes = [7, 16, 25, 31]
 export function expansionLayout(map, rnd, put, food, hazards) {
   const candy = map === 3,
     pepper = map === 4
-  const sets = map === christmas
-    ? [food, ['gift', 'greenGift'], ['pine'], ['gingerHouse'], ['festiveTree']]
-    : candy
-      ? [food, ['drop', 'blueDrop'], ['lolly', 'cane'], ['cakeShop'], ['candyCastle']]
-      : pepper
-        ? [food, ['sauce'], ['cactus', 'cactusBloom'], ['tacoStand'], ['volcano']]
-        : [food, ['beacon'], ['satellite'], ['lab'], ['rocket']]
+  const sets = map === west
+    ? [food, ['barrel'], ['wagon', 'cactus', 'cactusBloom'], ['sheriff', 'bank'], ['waterTower', 'mesa']]
+    : map === christmas
+      ? [food, ['gift', 'greenGift'], ['pine'], ['gingerHouse'], ['festiveTree']]
+      : candy
+        ? [food, ['drop', 'blueDrop'], ['lolly', 'cane'], ['cakeShop'], ['candyCastle']]
+        : pepper
+          ? [food, ['sauce'], ['cactus', 'cactusBloom'], ['tacoStand'], ['volcano']]
+          : [food, ['beacon'], ['satellite'], ['lab'], ['rocket']]
   const spots = []
-  function place(tier, x, z, angle) {
+  function place(tier, x, z, angle, model) {
     const clear = [0.42, 0.57, 0.85, 2.38, 2.88][tier]
     if (Math.hypot(x, z) < 1.85) return
     if (candy && swirlPads.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < (clear + 1.84) ** 2)) return
@@ -39,7 +42,7 @@ export function expansionLayout(map, rnd, put, food, hazards) {
       hazards.some(h => (x - h.x) ** 2 + (z - h.z) ** 2 < (h.radius + clear) ** 2)) return
     if (spots.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (clear + o.clear) ** 2)) return
     const s = 0.91 + rnd() * 0.155
-    const kind = sets[tier][Math.floor(rnd() * sets[tier].length)]
+    const kind = model ?? sets[tier][Math.floor(rnd() * sets[tier].length)]
     const o = put(
       kind,
       x,
@@ -59,7 +62,38 @@ export function expansionLayout(map, rnd, put, food, hazards) {
       place(tier, d * Math.cos(a), d * Math.sin(a), tier >= 3 ? -a - tau / 4 : undefined)
     }
   }
-  if (map === christmas) {
+  if (map === west) {
+    for (const [x, z] of horseshoes) {
+      const shoe = put('horseshoe', x, z, 0, 0.61, 1.6, 0, 1.4)
+      shoe.clear = 1.12
+      spots.push(shoe)
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const face = sz < 0 ? 0 : Math.PI
+      place(3, sx * 7, sz * 7, face, sx === sz ? 'sheriff' : 'bank')
+      place(3, sx * 20, sz * 7, face, sx !== sz ? 'sheriff' : 'bank')
+      place(3, sx * 7, sz * 20, face)
+      place(4, sx * 20, sz * 20, face, 'waterTower')
+      for (const [x, z] of [[7, 29], [29, 7], [17, 29], [29, 17]])
+        place(4, sx * x, sz * z, face, x === 7 ? 'waterTower' : 'mesa')
+      place(2, sx * 3.35, sz * 7, 0, 'wagon')
+      place(2, sx * 7, sz * 3.38, 0, 'cactusBloom')
+    }
+    // Line the intersecting streets with food trails.
+    for (const lane of [0, -14, 14, -25, 25]) {
+      for (let i = -21; i <= 21; i++) {
+        const d = i * 1.46
+        if (Math.abs(d) + Math.abs(lane) > 49) continue
+        const p = lane + 0.66 * Math.sin(d * 0.7)
+        place(0, d, p)
+        place(0, p, d)
+        if (i % 3 === 0) {
+          place(1, d, lane - 1.92)
+          place(1, lane + 1.92, d)
+        }
+      }
+    }
+  } else if (map === christmas) {
     // Snowflake avenues lead to four bells, a village and a forest of star-topped firs.
     for (const [x, z] of bells) {
       const bell = put('goldBell', x, z, 0, 0.65, 1.64, 0, 1.55)
@@ -144,7 +178,7 @@ export function expansionLayout(map, rnd, put, food, hazards) {
   for (let i = 0; i < 470; i++) {
     const x = rnd() * 62 - 31,
       z = rnd() * 62 - 31
-    if (pepper ? Math.abs(x) + Math.abs(z) < 50 : Math.hypot(x, z) < 31.7)
+    if (pepper || map === west ? Math.abs(x) + Math.abs(z) < 50 : Math.hypot(x, z) < 31.7)
       place(i < 95 ? 2 : i % 2, x, z)
   }
 }

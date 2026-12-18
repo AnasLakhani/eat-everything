@@ -93,12 +93,18 @@ export function gallery(gl, scene, geo, mat, shopMat) {
       ['greenGift', 1.455, 0.076, 3.33, 1.221, -0.23],
       ['gift', -0.615, 0.076, 3.22, 1.91, 0.31],
     ],
+    [
+      ['waterTower', -2.05, 0, -1.7, 0.96],
+      ['sheriff', 1.87, 0.05, 1.16, 0.93],
+      ['cactusBloom', -3.44, 0.07, 1.66, 1.36],
+      ['wagon', -1.05, 0.14, 3.05, 1.23, -0.4],
+    ],
   ]
   const maps = sets.map((list, i) => {
     const platform = group(stage)
     tube(
       platform,
-      [0xf8ad47, 0xd07834, 0x3286da, 0xee628c, 0xa82441, 0x493898, 0x4f96c8][i],
+      [0xf8ad47, 0xd07834, 0x3286da, 0xee628c, 0xa82441, 0x493898, 0x4f96c8, 0xb24823][i],
       0,
       -0.641,
       0,
@@ -109,7 +115,7 @@ export function gallery(gl, scene, geo, mat, shopMat) {
     )
     tube(
       platform,
-      [0xffeaad, 0x87d433, 0xecfdff, 0xffc6ed, 0xff9d33, 0x8475dd, 0xf3ffff][i],
+      [0xffeaad, 0x87d433, 0xecfdff, 0xffc6ed, 0xff9d33, 0x8475dd, 0xf3ffff, 0xffce6b][i],
       0,
       -0.04,
       0,

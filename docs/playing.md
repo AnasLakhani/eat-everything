@@ -2,7 +2,7 @@
 
 ## Play
 
-**Christmas Village** is always unlocked at the top of **Levels**. Select it and press **Play**. The Christmas win is saved separately from the six campaign islands.
+**Christmas Village** and **Wild West** are always unlocked at the top of **Levels**. Choose either and press **Play**. Each has its own badge and saves separately from the six campaign islands.
 
 Open `dist/eat-everything.html` in a WebGL 2 browser. The single file includes the game and its fonts. You can play offline.
 
@@ -32,12 +32,13 @@ Outside Snack City, watch for red-and-white rings. At **size 4** the rings disap
 | Pepper Peak | Vents launch you when they erupt. | Watch for an expanding ring. Cross when the vent goes dark. |
 | Moon Base | Black holes pull you off course. | Steer away or dash to jump over the pull. |
 | Christmas Village | Toy trains push you along their route. | Cross behind the last gift wagon. |
+| Wild West | Tumbleweeds push you sideways and briefly jam Dash. | Cross behind a tumbleweed. Grab a golden horseshoe to refill Dash. |
 
 ## XP, ranks and achievements
 
 You earn 1, 2, 4, 8 or 12 XP per bite, depending on the size of the food or object. A fast chain multiplies that XP. Catching the target adds 200 XP plus 10 per full second left. **Run XP** includes new badge bonuses. You keep your earnings across replays and timeouts.
 
-Tap the trophy or your rank to check your total, progress to the next rank and 13 achievements. The seven islands each have a badge for the first clear. The other six reward eating 25 or 2,000 things, chaining 50 bites, eating 100 things while dashing, finishing with 10 seconds left and winning without a dash. Each badge pays its bonus only once.
+Tap the trophy or your rank to check your total, progress to the next rank and 14 achievements. The eight islands each have a badge for the first clear. The other six reward eating 25 or 2,000 things, chaining 50 bites, eating 100 things while dashing, finishing with 10 seconds left and winning without a dash. Each badge pays its bonus only once.
 
 Rank 2 takes 1,000 XP. Each later rank costs 500 XP more than the last. In **Characters**, pick Taffy at rank 4 (4,500 lifetime XP) for 25% faster growth or Orbit at rank 8 (17,500 lifetime XP) to dash through buildings. Your rank is permanent. Your monster’s size resets each run.
 
@@ -54,6 +55,7 @@ You start in Snack City with Munch, whose combos last one extra second. On each 
 | 5. Pepper Peak | 28s | Dash across the lava trails for four times the usual recharge speed. Catch the taco as it turns. | Open Moon Base and earn Hot stuff. |
 | 6. Moon Base | 26s | Use low-gravity dashes to jump over labs. Intercept the UFO as it crosses the center. | Earn Space ace and complete the six campaign islands. |
 | Special · Christmas Village | 40s | Follow the snowflake paths, eat presents, pines and cookie cottages, then cut across the star to catch the sleigh. Each of four gold bells adds 2 seconds. | Earn the Sleigh bells badge and 500 XP. |
+| Special · Wild West | 35s | Follow the food trails past the covered wagons. Grab any of eight golden horseshoes for an instant Dash refill. Cut across Main Street to catch the Bandit Bean on its figure-eight route. | Earn the Gold rush badge and 500 XP. |
 
 Every fourth bite in a chain increases the multiplier up to 5×. The chain resets after a gap of 1.95 seconds, or 2.95 seconds for Munch. Dash temporarily increases speed and reach. It takes 2.25 seconds to recharge, or half that time for Flurry.
 
