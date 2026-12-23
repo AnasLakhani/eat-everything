@@ -1,0 +1,109 @@
+EAT EVERYTHING  /  MASTER VIDEO PROMPT
+Working title  •  Why is my lunch running?
+
+Copy this brief into a video tool or hand it to an editor. Attach the three MP4s from 05-Video, the logo, the Munch portrait and the reference images. A filename alone gives a model no access to an image. For a tool with limited inputs, work one shot at a time using the matching frame. All times below are in seconds.
+
+THE ASSIGNMENT
+
+Make a 30-second, vertical, sound-off-friendly arcade comedy for TikTok, Instagram Reels and YouTube Shorts. Deliver the finished edit, a clean version without typography, English captions and two cutdowns of 15 and 6 seconds. The audience is kids, families and casual players. Keep the humor funny for an adult watching over a child's shoulder. Treat the player as a curious friend. The joke is that the last burger is trying to get away.
+
+Make the first frame a crowned cheeseburger running down a city street in sunglasses and red shoes. By second nine the audience should understand that each bite lets a little pink monster eat something bigger. Let them see the whole burger shop go in. Pay off the opening by catching the burger, then reveal that the entire island is dessert. End with the original Eat Everything logo and “Play free in your browser”. Put https://eat-everything-two.vercel.app/play/ in the post copy or an available link field.
+
+Use the supplied moving footage first. Keep the small-to-large transformation, real collisions and finish intact. The reference cut already shows the desired timing with text and sound effects. Build from the clean clips to create a new version. If your tool only produces short clips, return individual shots with clean handles and assemble them in an editor. If it only supports text, return a timecoded edit script and a list of the source files needed.
+
+WHAT THE GAME IS
+
+Eat Everything is a single-player 3D arcade game by Anas Lakhani. It runs on the web and has an iPhone version. Three.js draws the toy-like 3D world. Web Audio creates the effects. The iPhone app runs the game in a Swift WebView. No sign-in, ads or in-app purchases. Progress saves on the device. The logo reads EAT EVERYTHING. Use that exact name on screen.
+
+You start as Munch in Snack City. Drag to steer. Tap the lightning button with another finger to dash. On desktop use WASD or arrows and Space. The first movement or dash starts the clock. Munch automatically pulls in small enough objects and swallows them. A new size opens the next class of objects. The city sequence is street snacks, cones and cans, cars and trees, shops, towers, then the crowned Mega Burger. Intercept the moving target before time runs out. The clock stops on contact. A win triggers the island gulp. Boats stay offshore as scenery.
+
+A fast chain raises the XP multiplier every fourth bite, up to 5x. The player earns XP, ranks and 13 achievements. A timeout keeps earned XP and badge progress. Each run resets monster size. Winning opens the next campaign island. Christmas Village is a separate bonus that is playable immediately. Keep the onscreen vocabulary to XP, size, Dash and time. The 30 seconds describe the edit. Snack City gives the player 45 seconds.
+
+CHARACTER AND STYLE LOCK
+
+Use 01-Brand/Munch.png for shape, 02-Gameplay/Frames/Munch.jpg for pose, and 02-Gameplay/01-Snack-City.png for the real interface. Match Munch's bubblegum-pink, almost spherical body, two big glossy eyes, tiny rounded hands and feet, cavernous plum mouth, pink tongue and chunky, rounded cream teeth. His eyes bob with the motion. His mouth opens wide, snaps shut for a beat, then settles. Keep him delighted and hungry. Preserve the same face, color and proportions as he grows.
+
+Match 02-Gameplay/Frames/Burger.jpg for the target. Keep the crown, dark shades, stacked bun, cheese, red sneakers and yellow ring. The burger bobs and flees along the street. Keep it distinct from the static burger sign on the shop roof.
+
+Bright midday skies, cyan water, chunky low-poly shops, toy vehicles, striped awnings, white crossings, palm trees and soft shadows. Gameplay uses a high, angled tracking camera. The view widens as Munch grows. An object tips and travels into the open mouth, then disappears on contact. Let the real animation do the work. Keep cuts clean, with one visual gag per beat. No melting walls, camera shake, strobing, screams, realistic chewing, scary teeth, people being eaten or frantic zooms. Avoid competitor characters and outside brands.
+
+The cast has six playable monsters. Use their matching transparent portraits in 01-Brand. Preserve each silhouette and accessories.
+• Munch / pink / starter / keeps combos alive for one extra second.
+• Sprout / green / beat Snack City / pulls in objects from 30% farther away.
+• Flurry / blue / beat Jungle / can dash twice as often.
+• Nova / orange / beat Antarctica / doubles XP while dashing or jumping.
+• Taffy / mint / reach rank 4 / grows 25% faster.
+• Orbit / purple / reach rank 8 / can dash through buildings.
+
+WORLD REFERENCE
+
+Match the numbered PNGs in 02-Gameplay. The six campaign islands unlock in order. Each has its own chase target.
+01  Snack City / 45s / Eat street snacks, cars and shops. Cut across the block to catch the Mega Burger.
+02  Jungle / 35s / Spring off purple flowers to recharge Dash. Chase the king pineapple.
+03  Antarctica / 30s / Slide on blue ice. Intercept a giant sundae.
+04  Candy Cove / 30s / Pink swirls temporarily extend snack reach. Catch the cupcake.
+05  Pepper Peak / 28s / Lava trails recharge Dash faster. Catch the taco.
+06  Moon Base / 26s / Low gravity carries a dash over labs. Catch the UFO.
+07  Christmas Village / 40s / Always open. Eat presents, pines and cookie cottages. Four golden bells add two seconds each. Catch the sleigh for the Sleigh bells badge and 500 XP.
+
+THE 30-SECOND EDIT
+
+Use source seconds with the out point excluded. Match 04-Edit/Shot-list.csv. The quoted lines are both the narrator's script and the silent viewer's copy. Let the final logo speak for the game name. Keep the central action visible.
+
+00–02   THE ESCAPE  |  Burger.mp4 0–2
+Track the crowned burger from the front as it runs down the center lane. Start in motion with a light whoosh. Put the question below its shoes. Cut away before explaining.
+“Why is my lunch running?”
+
+02–05   THE RULE  |  City.mp4 2–5
+Cut straight to tiny Munch in the intersection. Follow overhead as donuts and fries pull inward. Give the first growth chime space. Keep the city scale legible.
+“45 seconds. Start small.”
+
+05–09   THE SURPRISE  |  City.mp4 9.3–13.3
+Return to the road at the larger size. Let a car tip into the same mouth that just swallowed a donut. Pause after the first word, as if the narrator has just noticed.
+“Wait.” / “Cars are snacks?”
+
+09–13   THE ORDER  |  City.mp4 19.3–23.3
+Keep the burger sign, the building and Munch in the same frame. Let the actual shop and tower animations play through. Deliver the second line completely straight.
+“I ordered a burger.” / “He ate the shop.”
+
+13–19   THE ISLAND HOP  |  Islands.mp4
+Cut on the same centered monster position. Use these six one-second windows in order. Keep the captions across the cuts.
+0.4–1.4 Jungle with Nova  /  2.8–3.8 Antarctica with Munch  /  5.2–6.2 Candy Cove with Taffy
+7.6–8.6 Pepper Peak with Flurry  /  10–11 Moon Base with Orbit  /  12.4–13.4 Christmas Village with Sprout
+“Six monsters.” / “Seven islands.”
+
+19–21   THE CALLBACK  |  Burger.mp4 0–2
+Repeat the opening angle. Two quiet ticks cue the chase. The narrator recognizes the runaway meal.
+“There's my lunch!”
+
+21–27   THE CATCH  |  City.mp4 25–31
+Return to Munch. The burger enters from the left. Preserve the dash, the catch near 22.75 on the edit timeline and the camera pulling back. Leave enough time to see Munch lift and gulp the shrinking island. Leave the last gulp clear of the voice.
+“Cut him off!” / “Dash!” / “Gotcha!” / “Room for dessert?”
+
+27–30   THE INVITATION  |  City.mp4 0–1.6, then hold frame 47 for 1.4 seconds
+Use 01-Brand/Logo.png above Munch against the sky and the call to action below. Keep both in place for all three seconds. Let the end frame breathe.
+“Eat Everything.” / “Play free in your browser.”
+
+AUDIO AND COPY
+
+One warm, amused adult voice. Speak like a player commenting on an unexpectedly funny run. Leave pauses for the visuals. Use 04-Edit/Voiceover.txt and English.srt. The reference MP4 has on-screen copy and effects only. Record the voice separately if wanted. Keep it intelligible on a phone speaker.
+
+City.mp4 carries a timed game-effects mix. Burger.mp4 and Islands.mp4 are silent. Use 03-Sound WAVs for custom cuts. Rotate snack-1, snack-2 and snack-3 for small bites. Use meal-1 through meal-3 for large objects. Use up for growth, dash for speed, bell for Christmas, win on contact and gulp for the island. Pick a few hits and avoid stacking duplicates over City audio. Optional music should be original or licensed, light and bouncy around 120 BPM. Duck it under speech and drop it just before the final gulp. No music is supplied.
+
+Use the original transparent logo. The game uses Luckiest Guy for display type and Nunito for body copy. Use a rounded bold fallback if needed. Use white or sunshine yellow #FFD430 lettering with a thick plum #1F173C edge. Accent with Munch pink #FF306F, sky #5BD9FF and lime #ADFF36. Keep captions on one or two short lines. At 1080 by 1920, allow roughly 100 px at the sides, 200 at the top and 380 at the bottom. Preview in the destination app. Avoid its buttons, descriptions, Munch's eyes, food and clock. Place titles and spelling in the editor after generating motion.
+
+IF GENERATING AN EXTRA SHOT
+
+Use the matching still and portrait as visual references. Generate one 2-second shot per pass, in 9:16, with a single camera move. Example for an optional animated intro follows.
+
+“Match the supplied Burger.jpg. Center the crowned cheeseburger, with black sunglasses and red shoes, on a yellow target ring in a sunny toy city. It bounces along white lane markings, crown bobbing a little behind each footfall. Track backward smoothly at the burger's speed. Leave the lower quarter clear for the editor's question. Keep the bun, crown and shoes stable in every frame. Finish mid-stride. Clean video, no typography, no interface, no watermark.”
+
+Label any new animation as an illustrative trailer shot. Use the supplied footage for game mechanics and real captures for interface demonstrations. Never invent a level, a power, coins, multiplayer, a download ranking, fake reviews, countdown offers, store availability or a clickable control. Skip any shot that requires an unsupported feature. Keep the tone welcoming. Avoid pressure to buy, keep playing or share personal details.
+
+CUTDOWNS AND DELIVERY
+
+15s  /  0–2 burger, 2–4 street snacks, 4–6 car, 6–8 shop, 8–13 catch and island, 13–15 title and CTA. Use City 25.8–30.8 for the finish. Suggested read “Why is my lunch running? Start small. Eat a car. Eat the shop. Catch that burger! Eat Everything. Play free in your browser.”
+
+6s  /  0–1.5 burger, 1.5–3 shop, 3–4.5 intercept using City 26–27.5, 4.5–6 logo and Munch. Suggested screen copy “Fast food?” then “Gotcha!” then “Eat Everything”. Put the browser link in the post.
+
+Edit at 30 fps in portrait 9:16. The supplied MP4s are 720 × 1280. A 1080 × 1920 export is an upscale. Set type and logo at the final resolution. Deliver H.264 MP4 with AAC audio at 48 kHz, the clean edit and separate subtitles. Retime captions for short versions. Review once muted, once with headphones and once on a small screen. Confirm the hook reads in frame one, the burger is caught, the island disappears, the title is spelled correctly and every link or availability claim is accurate before posting.

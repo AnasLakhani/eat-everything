@@ -22,3 +22,7 @@ xcuserdata/
 *.xcresult/
 DerivedData/
 *.log
+
+# Original media packages, alternate takes and high-resolution video masters
+/assets/local/
+/assets/video/**/*.mp4

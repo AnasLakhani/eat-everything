@@ -1,0 +1,15 @@
+Timeline in (s),Timeline out (s),Source,In (s),Out exclusive (s),Action,Audio cue
+0,2,Burger.mp4,0,2,Crowned burger tracking shot,dash
+2,5,City.mp4,2,5,Street snacks and growth,"snack, up"
+5,9,City.mp4,9.3,13.3,Red car tumbles in,meal
+9,13,City.mp4,19.3,23.3,Shops and towers disappear,"meal, up"
+13,14,Islands.mp4,0.4,1.4,Jungle / Nova,jump
+14,15,Islands.mp4,2.8,3.8,Antarctica / Munch,snack-1
+15,16,Islands.mp4,5.2,6.2,Candy Cove / Taffy,snack-2
+16,17,Islands.mp4,7.6,8.6,Pepper Peak / Flurry,dash
+17,18,Islands.mp4,10.0,11.0,Moon Base / Orbit,jump
+18,19,Islands.mp4,12.4,13.4,Christmas Village / Sprout,bell
+19,21,Burger.mp4,0,2,Return to the runaway burger,"tick, tick"
+21,27,City.mp4,25,31,"Intercept, gulp and island finish","dash, win, gulp"
+27,28.6,City.mp4,0,1.6,"Home pose, Logo.png and CTA",play
+28.6,30,City.mp4,frame 47,hold,Keep logo and CTA fixed,let sound decay

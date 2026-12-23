@@ -1,0 +1,27 @@
+I had a serious game design problem. The burger was too easy to eat.
+
+So I gave it a head start. 🍔
+
+I’ve open-sourced Eat Everything, a little 3D arcade game I built with Three.js and OpenAI Codex.
+
+The first prompt for this version was pretty blunt.
+
+“the entire concept was boring. lets try eat everything and build a small demo in three js”
+
+The demo was fun for a few bites. Then I’d grown big enough to eat the buildings, and there wasn’t much left to figure out.
+
+Adding a 45-second clock and a runaway burger changed how I played. Now I have to decide whether to dash through a row of shops for the XP or save that dash for the chase.
+
+My favorite part of the build is that the browser game and the iPhone app share one HTML file. It contains the 3D game, fonts, sound effects and everything else needed to play offline. A small Swift wrapper handles things like haptics and saving progress on iPhone.
+
+The MIT-licensed repo includes all seven islands, the iOS project, the tests and the prompts that shaped the game.
+
+Play a round
+https://eat-everything-two.vercel.app/play/
+
+Explore the code
+https://github.com/AnasLakhani/eat-everything
+
+If you could add one island, what would be the last thing you’d have to chase?
+
+#ThreeJS #OpenSource #GameDev

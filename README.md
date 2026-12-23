@@ -4,6 +4,8 @@
 
 [Play in your browser](https://eat-everything-two.vercel.app/) · [How to play](docs/playing.md) · [Run on iPhone](ios/README.md) · [☕ Buy me a coffee](https://buymeacoffee.com/anaslakhani)
 
+[Browse game assets](assets/README.md) · [App Store gallery for iOS 1.1](assets/app-store/1.1/en-US/gallery.png)
+
 <p align="center">
   <img src="docs/images/home.png" width="18%" alt="Munch on the Eat Everything title screen">
   <img src="docs/images/snack-city.png" width="18%" alt="Munch growing in a Snack City intersection">

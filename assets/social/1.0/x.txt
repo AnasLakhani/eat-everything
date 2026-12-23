@@ -1,0 +1,6 @@
+You have 45 seconds to eat a city. The last burger runs away. 🍔
+
+I open-sourced Eat Everything, my Three.js game. All 7 islands, the iPhone project and the prompts are in the repo.
+
+Play https://eat-everything-two.vercel.app/play/
+Code https://github.com/AnasLakhani/eat-everything
