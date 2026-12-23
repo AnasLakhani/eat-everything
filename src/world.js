@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { groundPoint } from './controls.js'
 import { levels, clamp, PI, TAU, mix, biteDuration, carScale } from './island.js'
 import { biteLayers, drawBuildingBite } from './building-bite.js'
 import { group, mesh, ball, plain, softShadow, V, batch, instance } from './mesh.js'
@@ -534,6 +535,7 @@ export function makeWorld(canvas, quiet) {
     reset,
     resize,
     project,
+    pick: (x, y) => groundPoint(camera, canvas.getBoundingClientRect(), x, y),
     thumb: images.pictures,
     views: images.maps,
     stamps: images.stamps,

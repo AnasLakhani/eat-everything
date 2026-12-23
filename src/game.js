@@ -1,5 +1,6 @@
 import { pages, pageBody } from './legal.js'
 import { makeWorld } from './world.js'
+import { beginSteering, updateSteering, isTap } from './controls.js'
 import { clamp, Run } from './island.js'
 import { crushLevel } from './hazards.js'
 import { maps, heroes, campaign } from './adventure.js'
@@ -87,6 +88,8 @@ const any = (a, b) => Number(held.has(a) || held.has(b))
 function clear() {
   held.clear()
   stick = null
+  run.destination = null
+  el('destination').hidden = true
   el('stick').hidden = true
 }
 function buttons() {
@@ -200,9 +203,9 @@ function show(name, i = 0) {
       <div class="actions"><button class="action" data-act="close">Back</button></div>`
   } else {
     const isHelp = name === 'help'
-    const steer = phone ? 'Drag to steer.' : 'Drag to steer, or use the arrow keys or WASD.'
+    const steer = 'Tap a spot to walk there, or drag to steer.' + (phone ? '' : ' You can also use arrow keys or WASD.')
     const dash = phone
-      ? 'Tap <strong>Dash</strong> with a second finger'
+      ? 'Tap <strong>Dash</strong>'
       : 'Tap <strong>Dash</strong> or press Space'
     const reward = stage.bonus ? 'the ' + stage.badge + ' badge' :
       heroes[heroFor(run.map)]?.name ?? campaign[run.map + 1]?.name ?? 'the Space ace badge'
@@ -280,7 +283,8 @@ function pause(automatic = false) {
 }
 function boost() {
   if (mode !== 'play' || modal.open) return
-  const [dx, dz] = direction()
+  const goal = run.destination
+  const [dx, dz] = goal ? [goal.x - run.x, goal.z - run.z] : direction()
   if (Math.hypot(dx, dz) > 0.07) {
     run.hx = dx / Math.hypot(dx, dz)
     run.hz = dz / Math.hypot(dx, dz)
@@ -430,6 +434,12 @@ function handle() {
   run.events.length = 0
 }
 function tracker() {
+  const marker = el('destination')
+  marker.hidden = !run.destination
+  if (run.destination) {
+    const [x, y] = world.project(run.destination.x, 0, run.destination.z)
+    marker.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%, -50%)'
+  }
   const b = run.boss,
     arrow = el('arrow')
   if (!b || run.finish) {
@@ -637,6 +647,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (keys.includes(e.code)) {
     track('control', 'steer_keyboard')
+    run.destination = null
+    if (stick) stick.point = null
     held.add(e.code)
   }
 })
@@ -644,10 +656,12 @@ document.addEventListener('keyup', (e) => {
   if (held.delete(e.code) && !held.size) track('control', 'steer_stop')
 })
 function pointer(e) {
+  updateSteering(stick, e)
   if (stick.mouse) {
     stick.dx = e.clientX - innerWidth / 2
     stick.dz = e.clientY - innerHeight / 2
   } else {
+    el('stick').hidden = !stick.dragging
     stick.dx = e.clientX - stick.x
     stick.dz = e.clientY - stick.y
     const f = Math.min(1, 38 / (Math.hypot(stick.dx, stick.dz) || 1))
@@ -656,6 +670,7 @@ function pointer(e) {
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || stick || modal.open) return
+  const starting = mode === 'home'
   if (mode === 'home') {
     if (
       Math.abs(e.clientX - innerWidth * 0.5) < innerHeight * 0.219 &&
@@ -666,11 +681,12 @@ canvas.addEventListener('pointerdown', (e) => {
     } else return
   }
   if (mode !== 'play') return
-  stick = { id: e.pointerId, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse' }
+  run.destination = null
+  stick = beginSteering(e)
+  if (!starting && !held.size) stick.point = world.pick(stick.x, stick.y)
   track('control', stick.mouse ? 'steer_mouse' : 'steer_touch')
   canvas.setPointerCapture(stick.id)
   if (!stick.mouse) {
-    el('stick').hidden = false
     el('stick').style.left = stick.x + 'px'
     el('stick').style.top = stick.y + 'px'
   }
@@ -684,6 +700,7 @@ canvas.addEventListener('pointermove', (e) => {
 for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture'])
   canvas.addEventListener(evt, (e) => {
     if (stick?.id === e.pointerId) {
+      if (stick.point && isTap(stick, e)) run.moveTo(stick.point.x, stick.point.z)
       track('control', 'steer_stop')
       stick = null
       el('stick').hidden = true
@@ -692,7 +709,7 @@ for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture'])
 function direction() {
   let x = any('KeyD', 'ArrowRight') - any('KeyA', 'ArrowLeft')
   let z = any('KeyS', 'ArrowDown') - any('KeyW', 'ArrowUp')
-  if (!x && !z && stick) {
+  if (!x && !z && stick && (stick.dragging || (stick.mouse && performance.now() >= stick.tapUntil))) {
     const d = Math.hypot(stick.dx, stick.dz)
     if (d > (stick.mouse ? 12 : 4)) {
       const f = 1 / Math.max(stick.mouse ? 67 : 37, d)

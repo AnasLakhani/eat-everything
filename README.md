@@ -18,8 +18,8 @@ Eat Everything is a mobile-friendly Three.js arcade game with six playable monst
 
 ## Play a round
 
-- **Phone** — Drag to steer. Tap **Dash** with a second finger.
-- **Computer** — Use WASD, the arrow keys or hold the mouse button to steer. Press Space to dash and Escape to pause.
+- **Phone** — Tap a spot to walk there. Tap again to change direction or drag to steer. Tap **Dash** for a boost.
+- **Computer** — Click a spot to walk there. Hold the mouse button, use WASD or press the arrow keys to steer. Press Space to dash and Escape to pause.
 - **Offline** — Download [the repository ZIP](https://github.com/AnasLakhani/eat-everything/archive/refs/heads/main.zip), extract it and open `dist/eat-everything.html` in a WebGL 2 browser. Everything needed to play is in that file.
 
 Two special islands are open from your first run. In **Levels**, pick **Wild West** to dodge tumbleweeds and chase the Bandit Bean, or **Christmas Village** to collect golden bells and catch the sleigh. For the other islands, see the [level and unlock guide](docs/playing.md#levels-and-rewards).

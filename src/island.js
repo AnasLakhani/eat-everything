@@ -195,6 +195,7 @@ export class Run {
     this.extraTime = 0
     this.padTimer = 0
     this.sliding = false
+    this.destination = null
     this.boss = null
     this.clockwise = seed % 2 ? 1 : -1
     Object.assign(this, {
@@ -338,8 +339,45 @@ export class Run {
       this.events.push({ type: 'island' })
     }
   }
+  constrain(point) {
+    const edge = 33.8 - this.r * 0.45
+    point.x = clamp(point.x, -edge, edge)
+    point.z = clamp(point.z, -edge, edge)
+    const limit = this.stage.round ? Math.hypot(point.x, point.z) : Math.abs(point.x) + Math.abs(point.z)
+    const extent = this.stage.round ? edge : edge + 19.8
+    if (this.map && limit > extent) {
+      point.x *= extent / limit
+      point.z *= extent / limit
+    }
+  }
+  moveTo(x, z) {
+    this.destination = { x, z, best: Infinity, stalled: 0 }
+    this.constrain(this.destination)
+  }
   step(dt, mx = 0, mz = 0, elapsed = dt) {
     if (this.expired) return
+    if (mx || mz || this.finish) this.destination = null
+    const goal = this.destination
+    let approachSpeed = Infinity
+    if (goal) {
+      const dx = goal.x - this.x, dz = goal.z - this.z
+      const distance = Math.hypot(dx, dz)
+      // A solid shop can block the path. Stop trying until the player redirects.
+      if (distance < goal.best - 0.04) {
+        goal.best = distance
+        goal.stalled = 0
+      } else goal.stalled += dt
+      if (goal.stalled > 0.65) this.destination = null
+      else if (distance < 0.09 && !this.skid && this.bumpAge >= 0.12) {
+        this.vx = this.vz = approachSpeed = 0
+        if (!this.boost && !this.spring) this.destination = null
+      } else if (distance > 0) {
+        // Brake even on a spring pad, where the stick magnitude normally has no effect.
+        approachSpeed = distance * 6
+        mx = dx / distance
+        mz = dz / distance
+      }
+    }
     const len = Math.hypot(mx, mz)
     if (len > 0.01 && !this.finish) {
       this.hx = mx / len
@@ -406,9 +444,10 @@ export class Run {
     this.skid = Math.max(0, this.skid - dt)
     this.sticky = Math.max(0, this.sticky - dt)
     const recoiling = this.bumpAge < 0.12 && !this.boost && !this.sticky && !this.skid
-    const speed =
+    const speed = Math.min(approachSpeed,
       level.speed *
-      (this.boost ? 2.65 : this.spring ? 1.81 : Math.min(1, len) * (this.sticky ? 0.5 : this.sliding ? 1.36 : 1))
+      (this.boost ? 2.65 : this.spring ? 1.81 : Math.min(1, len) * (this.sticky ? 0.5 : this.sliding ? 1.36 : 1)),
+    )
     const response = this.skid ? 2.3 : recoiling ? 7 : this.boost ? 23 : this.sliding ? 5 : 13
     const f = 1 - Math.exp(-response * dt)
     this.vx = mix(this.vx, recoiling ? 0 : speed * this.hx, f)
@@ -435,15 +474,7 @@ export class Run {
       else this.z = o.z + Math.sign(dz || 1) * limit
       this.warn(o)
     }
-    const edge = 33.8 - this.r * 0.45
-    this.x = clamp(this.x, -edge, edge)
-    this.z = clamp(this.z, -edge, edge)
-    const limit = this.stage.round ? Math.hypot(this.x, this.z) : Math.abs(this.x) + Math.abs(this.z)
-    const extent = this.stage.round ? edge : edge + 19.8
-    if (this.map && limit > extent) {
-      this.x *= extent / limit
-      this.z *= extent / limit
-    }
+    this.constrain(this)
     for (const o of this.items) {
       if (o.state === 2) continue
       if (o.state === 1) {

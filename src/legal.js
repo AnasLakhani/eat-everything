@@ -18,7 +18,7 @@ export const pages = {
     ['Questions', 'A parent or adult player can contact ' + contact + ' for help.'],
   ]],
   support: ['Game Support', [
-    ['How do I play?', 'Tap Play and drag to steer. Eat small snacks first. As you grow, try bigger things. Tap Dash with a second finger to catch the final target before time runs out.'],
+    ['How do I play?', 'Tap Play. Tap a spot to walk there, or drag to steer. Eat small snacks first. As you grow, try bigger things. Tap Dash to catch the final target before time runs out.'],
     ['Where is my progress?', 'Your device saves your progress automatically. Update the app in place to keep your save. Deleting the app or clearing browser data can erase your progress. No sign-in is required.'],
     ['How do I change sharing?', 'If your build supports sharing, open How to play → Privacy. Sharing is off by default. Tap Stop sharing if it is on.'],
     ['Need more help?', 'Parents and adult players can email ' + contact + '. Tell us which level you were playing, what happened and whether you used an iPhone or a browser. Please leave out children’s personal information.'],
