@@ -2,7 +2,9 @@
 
 **You have 45 seconds to eat a city. The last burger runs away.**
 
-[Play in your browser](https://eat-everything-two.vercel.app/) · [How to play](docs/playing.md) · [Run on iPhone](ios/README.md) · [☕ Buy me a coffee](https://buymeacoffee.com/anaslakhani)
+<a href="https://apps.apple.com/app/apple-store/id6847920127?pt=127250548&amp;ct=github&amp;mt=8"><img src="docs/images/download-on-the-app-store.svg" width="156" alt="Download Eat Everything on the App Store"></a>
+
+[Play in your browser](https://eat-everything-two.vercel.app/) · [How to play](docs/playing.md) · [Build for iPhone](ios/README.md) · [☕ Buy me a coffee](https://buymeacoffee.com/anaslakhani)
 
 <p align="center">
   <a href="assets/app-store/1.1/en-US/iphone-1320x2868/01-Snack-City.png"><img src="docs/images/ios-1.1/snack-city.webp" width="32%" alt="Munch in Snack City between the burger, donut, pizza and fries shops"></a>
@@ -122,3 +124,5 @@ If you enjoyed the game or used the code in a project, [buy me a coffee ☕](htt
 ## License
 
 The original game code, artwork, sounds and documentation are available under the [MIT License](LICENSE). The bundled Three.js library (MIT), Luckiest Guy (Apache 2.0) and Nunito (SIL Open Font License 1.1) retain their own licenses. The offline HTML includes their notices.
+
+The App Store badge belongs to Apple and is subject to [Apple’s marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/).
