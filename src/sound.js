@@ -1,4 +1,4 @@
-import { effects, sampleRate } from './effects.js'
+import { effects, sampleRate, menuTheme } from './effects.js'
 
 let ctx, out
 let enabled = false
@@ -74,3 +74,32 @@ export const gulp = () => play('gulp')
 export const jump = () => play('jump')
 export const badge = () => play('badge')
 export const bell = () => play('bell')
+
+let music
+export function menu(active) {
+  if (!active || !enabled) {
+    if (music) {
+      music.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.025)
+      music.player.stop(ctx.currentTime + 0.15)
+      music = null
+    }
+    return
+  }
+  if (!ctx || music || ctx.state !== 'running') return
+  if (!buffers.has('theme')) {
+    const data = menuTheme()
+    const buffer = ctx.createBuffer(1, data.length, sampleRate)
+    buffer.getChannelData(0).set(data)
+    buffers.set('theme', buffer)
+  }
+  const player = ctx.createBufferSource()
+  player.buffer = buffers.get('theme')
+  player.loop = true
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  gain.gain.setTargetAtTime(0.62, ctx.currentTime, 0.12)
+  player.connect(gain)
+  gain.connect(out)
+  player.start()
+  music = { player, gain }
+}

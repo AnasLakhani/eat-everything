@@ -39,3 +39,9 @@ Vercel handles network requests, including normal IP and browser metadata. The h
 ## Development
 
 With your receiver configured, use `PORT=4187 npm run dev -- --test-counts` for an isolated origin. Events use the source `test` when sharing is enabled. Filter those out of production reports. The client and server use `receiver/catalog.js`. Deploy any new labels on the server before shipping the matching client.
+
+## Voluntary feedback
+
+An adult can send a single preset choice for the selected island. This is separate from passive counting. No free text, arithmetic answer, player identifier or progress is included. The offline build has no receiver. The hosted version accepts one response per submission and shows success only on HTTP 204. Count responses by summing action_count on eat_everything_feedback grouped by level and action. Treat them as unverified opinions. The endpoint has no user identity or voting history.
+
+For plays by island, sum action_count on eat_everything_round where action is started. Include web and ios sources and exclude test. Multiple rounds by the same player contribute multiple plays. Only opted-in devices report these rounds.

@@ -99,7 +99,7 @@ function xpTrack(profile, receipt = null) {
 }
 export function achievements(profile, world, receipt) {
   const owned = earnedBadges(profile)
-  const next = heroes.find((h) => h.rank > rankOf(profile.xp).rank)
+  const next = heroes.filter((h) => h.rank > rankOf(profile.xp).rank).sort((a, b) => a.rank - b.rank)[0]
   const list = receipt ? receipt.badges : badges
   const rows = list
     .map((b) => {

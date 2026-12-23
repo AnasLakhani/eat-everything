@@ -36,7 +36,7 @@ test('six first clears unlock islands in order and preserve the original charact
     bank(profile, run, repeat)
     assert.equal(repeat.first, false)
     assert.equal(repeat.bonus, 0)
-    assert.deepEqual(repeat.heroes, [])
+    assert.deepEqual(repeat.heroes, i === 0 ? [7] : []) // The first replay reaches rank 2 (Bubbles).
     assert.equal(profile.xp, repeat.startXP + run.xp)
   }
   assert.ok(select(profile, 'map', 0))

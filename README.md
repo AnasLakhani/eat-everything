@@ -14,7 +14,13 @@
 
 Start with fries and donuts. Grow big enough to swallow cars, shops and eventually whole towers. When the Mega Burger starts running, cut across the block to catch it.
 
-Eat Everything is a mobile-friendly Three.js arcade game with six playable monsters, 14 achievements and eight islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
+Eat Everything is a mobile-friendly Three.js arcade game with nine playable monsters, 14 achievements and eight islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
+
+## What's new · December 23, 2026
+
+Tap a spot and your monster turns and walks there. Drag and keyboard controls still work. Play as Pip right away, Bubbles at rank 2 and Ziggy at rank 6. Listen for music on the home screen after your first tap. Look under **What's new** for past updates and **Give feedback** for adult feedback in the hosted game.
+
+Previous updates added Wild West, island obstacles, XP and badges.
 
 ## Play a round
 

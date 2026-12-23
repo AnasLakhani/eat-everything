@@ -20,7 +20,8 @@ import {
 import { choices, preview, results, timeout, achievements } from './choices.js'
 import { letter } from './title.js'
 import * as sound from './sound.js'
-import { counters, buttonName, gameActions, sharingAvailable } from './analytics.js'
+import { news, feedback } from './updates.js'
+import { sendFeedback, counters, buttonName, gameActions, sharingAvailable } from './analytics.js'
 
 const el = (id) => document.getElementById(id)
 const app = el('app'),
@@ -41,7 +42,8 @@ const phone = window.webkit?.messageHandlers?.eatEverything
 const profile = phone
   ? restore(window.eatEverythingSave)
   : restore(read(key), read('eat-everything.island.1'))
-const metrics = counters(typeof TEST_COUNTS !== 'undefined' && TEST_COUNTS ? 'test' : phone ? 'ios' : 'web')
+const platform = typeof TEST_COUNTS !== 'undefined' && TEST_COUNTS ? 'test' : phone ? 'ios' : 'web'
+const metrics = counters(platform)
 if (!sharingAvailable) profile.shareCounts = false
 metrics.enable(profile.shareCounts)
 function track(group, action, amount) {
@@ -183,6 +185,13 @@ function show(name, i = 0) {
     body = timeout(run, profile, award, world)
   } else if (name === 'achievements' || name === 'newBadges') {
     body = achievements(profile, world, name === 'newBadges' ? award : null)
+  } else if (name === 'news') {
+    body = news(world)
+  } else if (name === 'feedback') {
+    const a = 11 + Math.floor(Math.random() * 7)
+    const b = 5 + Math.floor(Math.random() * 5)
+    adultAnswer = a * b
+    body = feedback(stage.name, sharingAvailable, a, b)
   } else if (name === 'privacy') {
     const a = 11 + Math.floor(Math.random() * 7)
     const b = 5 + Math.floor(Math.random() * 5)
@@ -258,7 +267,7 @@ function show(name, i = 0) {
       '<button class="action" data-act="close">' +
       (isHelp ? 'Got it' : 'Resume') +
       '</button></div>' +
-      (isHelp ? '<button class="underline privacy" data-act="privacy">Privacy</button>' : '')
+      (isHelp ? '<button class="underline privacy" data-act="feedback">Feedback</button><button class="underline privacy" data-act="privacy">Privacy</button>' : '')
   }
   modal.dataset.dialog = name
   el('inside').innerHTML = body
@@ -558,6 +567,34 @@ modal.addEventListener('click', (e) => {
     return reset(true)
   }
   switch (action) {
+    case 'feedback':
+      return show('feedback')
+    case 'sendFeedback': {
+      const status = el('gateError')
+      const rating = modal.querySelector('input[name=rating]:checked')
+      if (!rating) {
+        status.textContent = 'Pick one choice first.'
+        return
+      }
+      if (Number(el('adultAnswer').value) !== adultAnswer) {
+        status.textContent = 'Please ask an adult to try again.'
+        return
+      }
+      b.disabled = true
+      const controls = modal.querySelectorAll('input')
+      controls.forEach(input => input.disabled = true)
+      status.textContent = 'Sending…'
+      sendFeedback(platform, rating.value, run.stage.name).then(ok => {
+        if (!b.isConnected) return
+        status.textContent = ok ? 'Thanks for your feedback!' : 'Could not send. Please try again.'
+        if (ok) b.hidden = true
+        else {
+          controls.forEach(input => input.disabled = false)
+          b.disabled = false
+        }
+      })
+      return
+    }
     case 'privacy_on':
     case 'privacy_off':
       if (action === 'privacy_on' && Number(el('adultAnswer').value) !== adultAnswer) {
@@ -599,6 +636,7 @@ el('pause').onclick = () => {
   uiClick()
   pause()
 }
+el('news').onclick = () => openMenu('news')
 el('info').onclick = () => openMenu('help')
 el('sound').onclick = () => {
   audio = !audio
@@ -727,7 +765,18 @@ window.addEventListener('pagehide', (e) => {
   save()
   metrics.flush()
 })
+// On mobile browsers audio must start in response to a gesture.
+let active = true
+function unlockMusic() {
+  active = true
+  if (audio && mode === 'home') sound.enable(true)
+}
+document.addEventListener('pointerup', unlockMusic)
+document.addEventListener('keydown', unlockMusic)
+window.addEventListener('focus', () => { active = true })
 window.addEventListener('blur', () => {
+  active = false
+  sound.menu(false)
   clear()
   pause(true)
   metrics.flush()
@@ -735,6 +784,7 @@ window.addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => {
   track('system', document.hidden ? 'background' : 'foreground')
   if (document.hidden) {
+    sound.menu(false)
     pause(true)
     clear()
     metrics.flush()
@@ -746,6 +796,7 @@ function frame(now) {
   const elapsed = Math.max(0, (now - previous) / 1000)
   const dt = Math.min(elapsed, 0.089)
   previous = now
+  sound.menu(active && audio && mode === 'home' && !document.hidden)
   if (!modal.open && !document.hidden) {
     t += dt
     if (mode !== 'home') {
@@ -789,6 +840,7 @@ async function init() {
     else el('loading').textContent = 'Please open this game in a browser with WebGL 2 enabled.'
     return
   }
+  if (audio) sound.enable(true)
   buttons()
   track('system', 'ready')
   track('screen', 'home')

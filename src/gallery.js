@@ -25,7 +25,7 @@ export function gallery(gl, scene, geo, mat, shopMat) {
     return ico.toDataURL()
   }
   const pictures = portraits.map((hero, i) => {
-    const a = [1.34, 1.34, 1.34, 1.54, 1.58, 1.452][i]
+    const a = [1.34, 1.34, 1.34, 1.54, 1.58, 1.452, 1.62, 1.62, 1.61][i]
     const camera = new T.OrthographicCamera(-a, a, a, -a, 0.01, 20)
     camera.position.set(0, 0.09, 6)
     stage.add(hero.root)

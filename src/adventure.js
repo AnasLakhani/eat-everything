@@ -85,6 +85,24 @@ export const heroes = [
     cool: 2.25,
     phase: true,
   },
+  {
+    name: 'Pip', rank: 1, ability: 'Bunny boost',
+    detail: 'Dash a little sooner and keep combos going longer.',
+    skin: 0xffeee1, feet: 0xff768a, rim: 0xc45164, glass: 0xffd4cd, bg: '#ffd3bc',
+    chain: 2.45, reach: 1, cool: 1.65,
+  },
+  {
+    name: 'Bubbles', rank: 2, ability: 'Reef reach',
+    detail: 'Grab snacks 15% farther away and grow 10% faster.',
+    skin: 0x00bbdc, feet: 0x1558be, rim: 0x134a91, glass: 0x8cfeff, bg: '#87edff',
+    chain: 1.95, reach: 1.15, cool: 2.25, growth: 1.1,
+  },
+  {
+    name: 'Ziggy', rank: 6, ability: 'Buzz combo',
+    detail: 'Keep your chain for an extra second and grab bites 10% farther away.',
+    skin: 0xffcc28, feet: 0x75402b, rim: 0x843321, glass: 0xfffbb1, bg: '#ffeb8b',
+    chain: 2.95, reach: 1.1, cool: 2.25,
+  },
 ]
 export const campaign = [
   {

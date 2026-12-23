@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { Run } from '../src/island.js'
 import { maps, heroes } from '../src/adventure.js'
 import { restore, badges } from '../src/progress.js'
-import { buttonName, counters, gameActions } from '../src/analytics.js'
+import { buttonName, counters, gameActions, sendFeedback } from '../src/analytics.js'
 import { allowed, labels, islands } from '../receiver/catalog.js'
 
 test('sharing is opt-in, and stopping sharing discards pending counts', () => {
@@ -113,4 +113,19 @@ test('a default build has no receiver, even when an old save has sharing enabled
   c.count('button', 'play', 'Snack City')
   c.flush()
   assert.equal(requests, 0)
+})
+
+test('feedback sends just one predefined response without enabling passive counts', async () => {
+  const sent = []
+  const send = async (_, request) => { sent.push(request); return { status: 204 } }
+  const endpoint = 'https://example.test/api/counts'
+  assert.equal(await sendFeedback('web', 'my name', 'Snack City', send, endpoint), false)
+  assert.equal(await sendFeedback('web', 'Fun', 'private', send, endpoint), false)
+  assert.equal(await sendFeedback('web', 'Fun', 'Snack City', send, ''), false)
+  assert.equal(await sendFeedback('web', 'Fun', 'Snack City', send, endpoint), true)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].credentials, 'omit')
+  assert.equal(sent[0].referrerPolicy, 'no-referrer')
+  assert.deepEqual(JSON.parse(sent[0].body), ['web', [['feedback', 'Fun', 'Snack City', 1]]])
+  assert.equal(await sendFeedback('ios', 'Fun', 'Snack City', async () => ({ status: 503 }), endpoint), false)
 })

@@ -166,3 +166,30 @@ export const effects = {
   bump,
   gulp,
 }
+
+// Eight bars of soft plucked mallets over a bouncing bass line. Render once, then loop.
+export function menuTheme() {
+  const beat = 540
+  const { tone, finish } = clip(32 * beat)
+  const hz = note => 440 * 2 ** ((note - 69) / 12)
+  const bass = [48, 45, 41, 43, 48, 45, 41, 43]
+  const melody = [
+    [64, 67, 72, 0, 0, 67, 64, 0], [69, 0, 0, 64, 67, 0, 0, 0],
+    [65, 69, 72, 0, 74, 0, 72, 0], [67, 0, 0, 62, 64, 0, 0, 0],
+    [64, 67, 72, 0, 76, 0, 74, 0], [72, 0, 69, 0, 0, 64, 67, 0],
+    [69, 0, 65, 0, 64, 0, 62, 0], [67, 0, 0, 71, 72, 0, 0, 0],
+  ]
+  melody.forEach((notes, bar) => {
+    const start = bar * beat * 4
+    tone(start, hz(bass[bar]), 0.44, 275, 1, 20, 22)
+    tone(start + beat * 2, hz(bass[bar] + 7), 0.27, 205, 1, 20, 19)
+    notes.forEach((note, i) => {
+      if (!note) return
+      const t = start + beat * (i / 2 + (i % 2 ? 0.065 : 0))
+      tone(t, hz(note), i % 2 ? 0.22 : 0.34, 155, 2, 9, 9)
+      tone(t, hz(note) * 2.01, 0.07, 67, 0, 0.1, 4)
+      tone(t + beat * 0.75, hz(note), 0.045, 130, 0, 1, 15)
+    })
+  })
+  return finish(0.24)
+}

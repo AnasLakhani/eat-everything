@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { effects, sampleRate } from '../src/effects.js'
+import { effects, sampleRate, menuTheme } from '../src/effects.js'
 import * as sound from '../src/sound.js'
 
 test('all effects start and end at silence with headroom for overlapping sounds', () => {
@@ -82,4 +82,13 @@ test('fast bites never overlap, leave pauses and respect mute', (t) => {
   }
   const extra = played.length - 5
   assert.ok(extra >= 4 && extra <= 8)
+})
+
+test('the home theme loops quietly at a silent boundary', () => {
+  const samples = menuTheme()
+  assert.equal(samples.length, sampleRate * 17.28)
+  assert.equal(samples[0], 0)
+  assert.ok(samples.at(-1) === 0)
+  const peak = samples.reduce((n, x) => Math.max(n, Math.abs(x)), 0)
+  assert.ok(peak > 0.2 && peak < 0.25)
 })

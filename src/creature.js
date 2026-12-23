@@ -29,7 +29,7 @@ function patch(parent, color, w, h, cx, cy, lift, smile = 0) {
   geo.computeVertexNormals()
   return mesh(parent, geo, plain(color))
 }
-// The six heroes share one knitted cap mesh, with the brim just behind the eyes.
+// All heroes share one knitted cap mesh, with the brim just behind the eyes.
 let cap, cowboyHat
 function santaHat(p) {
   const red = 0xf31937, white = 0xfffbef
@@ -66,6 +66,40 @@ export function creature(scene, index = 0) {
   hat.visible = false
   const flaps = []
   for (const s of [-1, 1]) {
+    if (index === 6) {
+      const ear = group(outfit, 0.61 * s, 0.52, -0.18)
+      flaps.push({ fan: ear, s })
+      const tip = group(ear)
+      tip.rotation.z = -s * 0.44
+      ball(tip, pink, 0, 0.4, 0, 0.23, 0.56, 0.15, 20)
+      ball(tip, 0xff8e9d, 0, 0.46, 0.09, 0.126, 0.38, 0.072)
+      ball(outfit, 0xff9f9a, s * 0.81, 0.25, 0.455, 0.124, 0.062, 0.04)
+      if (s === 1) ball(outfit, pearl, 0, -0.42, -0.8, 0.27)
+    }
+    if (index === 7) {
+      const fin = group(outfit, s * 0.83, 0.24, -0.2)
+      flaps.push({ fan: fin, s })
+      for (let i = 0; i < 3; i++) {
+        const ray = group(fin)
+        ray.rotation.z = s * (0.92 - i * 0.54)
+        ball(ray, i === 1 ? 0xffcf42 : 0xff7548, s * 0.3, 0, 0, 0.38, 0.15, 0.11)
+        ball(ray, 0xfff6c5, s * 0.47, 0, 0.085, 0.045, 0.087, 0.04)
+      }
+      ball(outfit, 0x166aba, s * 0.16, 0.9, -0.34, 0.11, 0.32, 0.3).rotation.z = -s * 0.6
+      for (let j = 0; j < 3; j++)
+        ball(outfit, 0xbafff6, s * (0.79 + j * 0.064), 0.29 - j * 0.11, 0.49 - j * 0.06, 0.045)
+    }
+    if (index === 8) {
+      const wing = group(outfit, s * 0.72, 0.24, -0.36)
+      flaps.push({ fan: wing, s })
+      for (let i = 0; i < 2; i++)
+        ball(wing, i ? 0x8bddff : 0xf5ffff, s * 0.35, i ? 0 : 0.32, 0, 0.45, 0.19, 0.11)
+          .rotation.z = s * (i ? -0.18 : 0.72)
+      stroke(outfit, 0x523127, 0.043, [[s * 0.36, 0.76, -0.02], [s * 0.57, 1.12, 0]])
+      ball(outfit, 0x522b27, s * 0.58, 1.13, 0, 0.115)
+      for (const y of [-0.24, 0.2])
+        ball(outfit, 0x603323, 0, y, -0.38, 0.88, 0.124, 0.51)
+    }
     if (index === 1) {
       // Sprout's fanned leaves, orange ears and spotted cheeks
       const fan = group(outfit, 0.56 * s, 0.47, -0.065)

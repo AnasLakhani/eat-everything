@@ -206,7 +206,9 @@ export function makeWorld(canvas, quiet) {
     }
     bits.instanceMatrix.needsUpdate = true
   }
+  let facing = 0
   function reset() {
+    facing = 0
     walk = shake = followX = followZ = inhale = 0
     chew = 1
     scale = 1
@@ -237,7 +239,7 @@ export function makeWorld(canvas, quiet) {
     walk += dt * (3 + move * 11)
     const dash = (run.boost > 0 || run.spring > 0 || (run.sliding && move > 0.88)) && !end
     const leap = run.spring && !end ? Math.sin((Math.PI * run.spring) / 0.6) : 0
-    const r = mix(mix(run.r, [1.054, 0.977, 0.971, 0.919, 0.95, 0.961][run.character], home), 19, ascend)
+    const r = mix(mix(run.r, [1.054, 0.977, 0.971, 0.919, 0.95, 0.961, 0.905, 0.931, 0.90][run.character], home), 19, ascend)
     const x = run.x * (1 - ascend),
       z = run.z * (1 - ascend)
     const jump = Math.max(0, 1 - run.grew / 0.74) * 0.36
@@ -320,10 +322,15 @@ export function makeWorld(canvas, quiet) {
     chew += dt
     if (end > 3.02) snap = quiet ? 0 : Math.sin(PI * clamp((end - 3.02) / 0.51))
     if (end && end < 0.62) snap = Math.sin(PI * clamp((end - 0.243) / 0.377))
-    const yaw =
-      mix(run.hx * move * 0.52, look.x * 0.128 + Math.sin(t * 0.97) * 0.064, home) * (1 - ascend)
+    // Turn on the shortest arc, including across the seam when walking north.
+    const targetYaw = end ? 0 : Math.atan2(run.hx, run.hz)
+    if (move > 0.04 || end) {
+      const delta = targetYaw - facing
+      facing += Math.atan2(Math.sin(delta), Math.cos(delta)) * (quiet ? 1 : unit(dt, 16))
+    }
+    const yaw = mix(facing, look.x * 0.128 + Math.sin(t * 0.97) * 0.064, home)
     const pitch =
-      mix(0.753 - move * run.hz * 0.204, 0.035 - look.y * 0.067, home) + ascend * 0.504 - final * 0.367
+      mix(0.54 + 0.21 * Math.cos(facing), 0.035 - look.y * 0.067, home) + ascend * 0.504 - final * 0.367
     const rocking = quiet ? 0 : home * (-0.067 + 0.053 * sway) - run.hx * 0.149 * move
     const bounce = quiet
       ? 0
@@ -345,8 +352,8 @@ export function makeWorld(canvas, quiet) {
       roll: rocking,
       walk,
       hover: home,
-      lookX: mix(run.hx * move, look.x, home),
-      lookY: mix(-run.hz * move, -look.y, home),
+      lookX: look.x * home,
+      lookY: -look.y * home,
       holiday: run.map === christmas,
       cowboy: run.map === west,
       ending: ascend,

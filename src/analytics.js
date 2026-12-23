@@ -88,3 +88,22 @@ export function gameActions(count) {
     },
   }
 }
+
+// A single, explicit adult submission. Never flush pending counters or enable sharing here.
+export async function sendFeedback(source, choice, level, send = fetch, url = endpoint) {
+  if (!url || !['web', 'ios', 'test'].includes(source) || !allowed('feedback', choice, level, 1)) return false
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const result = await send(url, {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+      headers: { 'Content-Type': 'text/plain' }, signal: controller.signal,
+      body: JSON.stringify([source, [['feedback', choice, level, 1]]]),
+    })
+    return result.status === 204
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timeout)
+  }
+}

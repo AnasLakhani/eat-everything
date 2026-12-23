@@ -36,14 +36,14 @@ test('build 1 migration credits cleared islands and badges once, preserving hero
   assert.equal(restore({ xp: 0 }, { best: 300 }).xp, 0)
   assert.equal(restore({ xp: -50, cleared: -1 }).xp, 0)
 })
-test('XP ranks unlock both new heroes exactly at the thresholds, independent of map progress', () => {
+test('XP ranks unlock heroes exactly at the thresholds, independent of map progress', () => {
   assert.deepEqual(rankOf(0), { rank: 1, earned: 0, needed: 1000 })
   for (let n = 2; n < 90; n++) {
     assert.equal(rankOf(rankFloor(n) - 1).rank, n - 1)
     assert.equal(rankOf(rankFloor(n)).rank, n)
     assert.equal(rankOf(rankFloor(n)).earned, 0)
   }
-  for (const i of [4, 5]) {
+  for (const i of [4, 5, 7, 8]) {
     const p = restore({ xp: rankFloor(heroes[i].rank) - 1 })
     assert.equal(select(p, 'character', i), false)
     const r = new Run(),

@@ -16,3 +16,12 @@ test('only aggregate labels reach the SDK, with independent IDs per counter', ()
   assert.deepEqual(a.properties, { action: 'play', level: 'Snack City', action_count: 5,
     source: 'ios', $geoip_disable: true, $process_person_profile: false })
 })
+
+test('feedback accepts a fixed choice and rejects free text, bulk votes and unknown maps', () => {
+  const vote = (choice, count = 1, level = 'Wild West') =>
+    events(['web', [['feedback', choice, level, count]]])
+  assert.equal(vote('Controls')[0].event, 'eat_everything_feedback')
+  assert.equal(vote('Fun', 5), undefined)
+  assert.equal(vote('free text'), undefined)
+  assert.equal(vote('Bug', 1, 'other'), undefined)
+})
