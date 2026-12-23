@@ -4,6 +4,17 @@ import { labels } from '../receiver/catalog.js'
 export function news(world) {
   return `<h2 id="title">What's new</h2>
     <button class="circle exit" data-act="close" aria-label="Close"><svg><use href="#i-back"/></svg></button>
+    <p class="where">Levels 7–36</p>
+    <section class="release">
+      <strong>30 new levels!</strong>
+      <p>Ride waves, bounce on springs, dodge trains and outrun dino stomps. Clear four in each chapter to open the next. Beat all 30 for a crown!</p>
+      <button class="underline privacy" data-act="levels">See levels</button>
+    </section>
+    <p class="where">Levels 7–12</p>
+    <section class="release">
+      <strong>Snack City</strong>
+      <p>Start with Corner Café. Clear four to chase the burger. Win all six for the City champ badge.</p>
+    </section>
     <p class="where">December 23, 2026</p>
     <section class="release">
       <strong>Tap to move!</strong>

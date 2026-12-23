@@ -36,7 +36,7 @@ async function bundle() {
     await build({
       entryPoints: [bites ? 'tests/bite-preview.js' : 'src/game.js'],
       bundle: true,
-      define: { COUNTS_URL: JSON.stringify(countsUrl), TEST_COUNTS: String(serve && process.argv.includes('--test-counts')) },
+      define: { LOCAL_PREVIEW: String((serve || lan) && !countsUrl), COUNTS_URL: JSON.stringify(countsUrl), TEST_COUNTS: String(serve && process.argv.includes('--test-counts')) },
       format: 'iife',
       minify: !serve,
       legalComments: 'inline',

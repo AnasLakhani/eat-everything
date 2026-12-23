@@ -86,7 +86,7 @@ async function preview() {
       const steps = Math.ceil(dt * 100)
       for (let i = 0; i < steps; i++)
         run.step(dt / steps, move ? 1 : 0, move ? -0.63 : 0)
-      for (const event of run.events) world.effect(run, event)
+      for (const event of run.events) world.effect(event)
       run.events.length = 0
       world.render(run, elapsed, dt, 1, look)
       if (target.state === 1) {

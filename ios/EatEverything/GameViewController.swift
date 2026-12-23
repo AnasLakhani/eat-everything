@@ -62,6 +62,12 @@ final class GameViewController: UIViewController, WKNavigationDelegate {
             source: "window.eatEverythingSave = \(bridge.savedJSON); window.eatEverythingRetry = \(retry);",
             injectionTime: .atDocumentStart, forMainFrameOnly: true
         ))
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-ShowGameFPS") {
+            content.addUserScript(WKUserScript(source: "window.eatEverythingShowFPS = true;",
+                                               injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         webView.loadFileURL(file, allowingReadAccessTo: file)
     }
 

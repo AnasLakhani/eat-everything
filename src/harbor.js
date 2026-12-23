@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bake, ball, box, tube, hoop, mesh, batch, instance, plain } from './mesh.js'
+import { bake, ball, box, tube, hoop, mesh, flushBatch, batch, instance, plain } from './mesh.js'
 import { PI } from './island.js'
 
 const navy = 0x142653, red = 0xff373d, gold = 0xffbe0e, cream = 0xfff9de
@@ -90,7 +90,10 @@ export function harbor(scene, material) {
   return (map, t, frustum, quiet) => {
     ships.count = foam.count = 0
     const lane = lanes[map]
-    if (!lane) return
+    if (!lane) {
+      ships.visible = foam.visible = false
+      return
+    }
     for (let i = 0; i < fleet; i++) {
       const d = (i + 0.34) * lane.length / fleet + speed * t
       lane.sample(d, pos)
@@ -118,6 +121,7 @@ export function harbor(scene, material) {
         instance(foam, trail.x, 2.84 + age * 2.3, trail.z, radius)
       }
     }
-    ships.instanceMatrix.needsUpdate = foam.instanceMatrix.needsUpdate = true
+    flushBatch(ships)
+    flushBatch(foam)
   }
 }

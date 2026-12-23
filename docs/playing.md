@@ -2,13 +2,13 @@
 
 ## Play
 
-**Christmas Village** and **Wild West** are always unlocked at the top of **Levels**. Choose either and press **Play**. Each has its own badge and saves separately from the six campaign islands.
+**Christmas Village** and **Wild West** are always unlocked under the star in **Levels**. Choose either and press **Play**. Each has its own badge and saves separately from the six campaign islands.
 
 Open `dist/eat-everything.html` in a WebGL 2 browser. The single file includes the game and its fonts. You can play offline.
 
 For the standalone iPhone version, open [the Xcode project](../ios/EatEverything.xcodeproj). See the [iPhone installation and build guide](../ios/README.md). The app includes the whole game, runs without a server and keeps its own save.
 
-- **Touch** — Drag to steer. Tap the lightning button to dash. A second finger can dash while you steer.
+- **Touch** — Tap to walk to a spot or drag to steer. Tap the lightning button to dash. A second finger can dash while you steer.
 - **Keyboard** — Use WASD or the arrow keys to move and Space to dash. Escape or P pauses and resumes.
 - **Mouse** — Hold the mouse button in the direction you want to move. Drag to turn.
 
@@ -38,13 +38,15 @@ Outside Snack City, watch for red-and-white rings. At **size 4** the rings disap
 
 You earn 1, 2, 4, 8 or 12 XP per bite, depending on the size of the food or object. A fast chain multiplies that XP. Catching the target adds 200 XP plus 10 per full second left. **Run XP** includes new badge bonuses. You keep your earnings across replays and timeouts.
 
-Tap the trophy or your rank to check your total, progress to the next rank and 14 achievements. The eight islands each have a badge for the first clear. The other six reward eating 25 or 2,000 things, chaining 50 bites, eating 100 things while dashing, finishing with 10 seconds left and winning without a dash. Each badge pays its bonus only once.
+Tap the trophy or your rank to check your total, progress to the next rank and 19 achievements. The eight islands each have a badge for the first clear. Five more badges reward clearing all six levels in each group from level 7 onward. The other six reward eating 25 or 2,000 things, chaining 50 bites, eating 100 things while dashing, finishing with 10 seconds left and winning without a dash. Each badge pays its bonus only once.
 
 Rank 2 takes 1,000 XP. Each later rank costs 500 XP more than the last. In **Characters**, pick Taffy at rank 4 (4,500 lifetime XP) for 25% faster growth or Orbit at rank 8 (17,500 lifetime XP) to dash through buildings. Your rank is permanent. Your monster’s size resets each run.
 
 ## Levels and rewards
 
-You start in Snack City with Munch, whose combos last one extra second. On each of the first three islands, your first win equips a new character. Use **Levels** and **Characters** on the home screen to preview locked rewards or mix and match any unlocked pair.
+You start in Snack City with Munch, whose combos last one extra second. On each of the first three islands, your first win equips a new character. Choose a card under **Levels**, then press **Play**. The numbered shortcuts jump through one list. You can switch characters without losing your selection.
+
+Levels 7–11 are available from the start. Clear any four in each new group to open its finale and the next group. Beat all six for that group's badge and 500 XP. Finish levels 7–36 to unlock a gold crown.
 
 | Level | Time | How to win | First win |
 | --- | --- | --- | --- |
@@ -53,7 +55,12 @@ You start in Snack City with Munch, whose combos last one extra second. On each 
 | 3. Antarctica | 30s | Slide across the blue ice for extra speed. Eat igloos and mountains. Catch the giant sundae when it crosses the middle of its figure eight. | Open Candy Cove and earn Nova, who gets double XP for bites during a dash or jump. |
 | 4. Candy Cove | 30s | Follow the icing spirals. Cross a pink swirl to pull in snacks from 60% farther away for two seconds. Cut across the cupcake’s route. | Open Pepper Peak and earn Cake thief. |
 | 5. Pepper Peak | 28s | Dash across the lava trails for four times the usual recharge speed. Catch the taco as it turns. | Open Moon Base and earn Hot stuff. |
-| 6. Moon Base | 26s | Use low-gravity dashes to jump over labs. Intercept the UFO as it crosses the center. | Earn Space ace and complete the six campaign islands. |
+| 6. Moon Base | 26s | Use low-gravity dashes to jump over labs. Intercept the UFO as it crosses the center. | Earn Space ace and continue to level 7. |
+| 7–12. Snack City | 30–50s | Follow food trails, eat cars and dash through snacks. | City champ |
+| 13–18. Coral Coast | 35–50s | Avoid crabs, dodge waves and catch the coconut. | Beach star |
+| 19–24. Toy Box | 35–55s | Bounce on springs, eat brick walls and chase the rocket. | Toy master |
+| 25–30. Cloud Kitchen | 35–55s | Follow the wind, jump between clouds and catch the croissant. | Sky chef |
+| 31–36. Dino Valley | 35–60s | Find fossils, avoid lava and catch the dino donut. | Dino king |
 | Special · Christmas Village | 40s | Follow the snowflake paths, eat presents, pines and cookie cottages, then cut across the star to catch the sleigh. Each of four gold bells adds 2 seconds. | Earn the Sleigh bells badge and 500 XP. |
 | Special · Wild West | 35s | Follow the food trails past the covered wagons. Grab any of eight golden horseshoes for an instant Dash refill. Cut across Main Street to catch the Bandit Bean on its figure-eight route. | Earn the Gold rush badge and 500 XP. |
 

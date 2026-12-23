@@ -30,7 +30,19 @@ function patch(parent, color, w, h, cx, cy, lift, smile = 0) {
   return mesh(parent, geo, plain(color))
 }
 // All heroes share one knitted cap mesh, with the brim just behind the eyes.
-let cap, cowboyHat
+let cap, cowboyHat, goldCrown
+function champion(p) {
+  const crown = group(p,0,0.91,-0.06)
+  tube(crown,0xffac12,0,0,0,0.5,0.21,0.54)
+  tube(crown,0xffea68,0,-0.09,0,0.53,0.06)
+  for (let i=0;i<7;i++) {
+    const point = group(crown)
+    point.rotation.y = i*TAU/7
+    tube(point,0xffcd17,0,0.21,0.44,0.23,0.39,0.025,5).rotation.x = 0.32
+    ball(point,0xffff83,0,0.42,0.51,0.063)
+    ball(point,i%2 ? 0x26dffe : 0xff267f,0,0.028,0.52,0.086,0.108,0.069)
+  }
+}
 function santaHat(p) {
   const red = 0xf31937, white = 0xfffbef
   tube(p, red, 0, 1.137, -0.18, 0.628, 0.609, 0.28, 20).scale.z *= 0.79
@@ -336,9 +348,13 @@ export function creature(scene, index = 0) {
     ground = 0,
     holiday = false,
     cowboy = false,
+    champ = false,
   }) {
-    hat.visible = holiday || cowboy
-    if (cowboy) {
+    hat.visible = champ || holiday || cowboy
+    if (champ) {
+      goldCrown ??= bake(champion)
+      hat.geometry = goldCrown
+    } else if (cowboy) {
       cowboyHat ??= bake(p => stetson(group(p, 0, 1.075, -0.24)))
       hat.geometry = cowboyHat
     } else hat.geometry = cap

@@ -10,6 +10,9 @@ private struct GameSave: Codable {
     let cleared: Int?
     let christmas: Int?
     let west: Int?
+    let cityStars: Int?
+    let trailStars: Int?
+    let stageId: Int?
     let bites: Int?
     let dashBites: Int?
     let chain: Int?

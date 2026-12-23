@@ -1,4 +1,4 @@
-import { bake, ball, batch, box, group, hoop, instance, tube } from './mesh.js'
+import { bake, ball, batch, flushBatch, box, group, hoop, instance, tube } from './mesh.js'
 import { crushLevel } from './hazards.js'
 
 const red = 0xff2843, gold = 0xffcf24, white = 0xfff8db, ink = 0x281846
@@ -137,7 +137,10 @@ export function hazardRenderer(parent, material) {
     instance(batches.get(kind), ...args)
   }
   return (run, shades, quiet, home) => {
-    for (const b of batches.values()) b.count = 0
+    for (const b of batches.values()) {
+      b.visible = false
+      b.count = 0
+    }
     if (home > 0.01 || run.finish) return
     const t = quiet ? 0 : run.hazardTime
     const danger = run.level < crushLevel
@@ -166,6 +169,6 @@ export function hazardRenderer(parent, material) {
         draw('warning', x, 0.14, z, r * (1 + (h.warning || 0) * 0.24))
       }
     }
-    for (const b of batches.values()) if (b.count) b.instanceMatrix.needsUpdate = true
+    for (const b of batches.values()) flushBatch(b)
   }
 }

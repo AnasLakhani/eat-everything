@@ -38,7 +38,8 @@ test('the native bridge preserves the full web profile and pays Gold rush only o
   bank(p, run, first)
   assert.equal(first.bonus, 500)
   const saved = relaunch(p)
-  assert.deepEqual(saved, p)
+  // Swift omits nil optional fields. A missing stageId means an island was selected.
+  assert.deepEqual({ stageId: null, ...saved }, p)
   const resumed = restore(saved)
   assert.equal(resumed.west, 1)
   const replay = startReceipt(resumed)
@@ -54,4 +55,9 @@ test('older iOS saves still load without a Wild West field', () => {
   assert.equal(profile.west, 0)
   const legacy = { scores: [150, 0, 0], map: 0, character: 0, audio: true }
   assert.deepEqual(restore(relaunch(legacy)), restore(legacy))
+})
+
+test('chapter progress survives relaunch independently from islands', () => {
+  const source = restore({ xp: 1200, map: 1, cleared: 1, character: 1, cityStars: 29, trailStars: 0x8abcde, stageId: 7 })
+  assert.deepEqual(restore(relaunch(source)), source)
 })

@@ -1,3 +1,4 @@
+import { chapters, chapterCount, allStars, available, nextStage } from './challenges.js'
 import { heroes, maps, campaign } from './adventure.js'
 
 // Keep the original storage key so a TestFlight update can read the first release.
@@ -30,9 +31,12 @@ export const badges = [
   badge('No rush', 'Win without dashing', 'melon', 300, 'noDash'),
   badge('Bottomless', 'Eat 2,000 things', 'planet', 500, 'bites', 2000),
   ...maps.filter(m => m.bonus).map(m => badge(m.badge, 'Beat ' + m.name, m.boss, 500, m.bonus)),
+  ...chapters.map((c, i) => badge(c.badge, 'Clear all 6 in ' + c.name, c.art, 500, 'chapter' + i, 6)),
 ]
-export const progress = (p, b) =>
-  Math.min(b.target, typeof b.field === 'number' ? Number(b.field < p.cleared) : p[b.field])
+export function progress(p, b) {
+  if (String(b.field).startsWith('chapter')) return chapterCount(allStars(p), Number(b.field.slice(7)))
+  return Math.min(b.target, typeof b.field === 'number' ? Number(b.field < p.cleared) : p[b.field])
+}
 export const unlocked = (p, b) => progress(p, b) === b.target
 export const earnedBadges = (p) => badges.filter((b) => unlocked(p, b))
 export const clearedMap = (p, i) => maps[i].bonus ? p[maps[i].bonus] === 1 : i < p.cleared
@@ -43,6 +47,7 @@ export const requirement = (type, i) => {
 }
 export function permitted(profile, type, i) {
   if (!Number.isInteger(i) || i < 0) return false
+  if (type === 'stageId') return available(allStars(profile), i)
   if (type === 'map') return i < maps.length && (!!maps[i].bonus || i <= profile.cleared)
   if (type !== 'character' || !heroes[i]) return false
   const hero = heroes[i]
@@ -50,6 +55,7 @@ export function permitted(profile, type, i) {
 }
 export function select(profile, type, i) {
   if (!permitted(profile, type, i)) return false
+  if (type === 'map') profile.stageId = null
   profile[type] = i
   return true
 }
@@ -59,12 +65,15 @@ export function restore(data, legacy) {
     cleared: Math.min(campaign.length, safe(data?.cleared)),
     christmas: data?.christmas === 1 ? 1 : 0,
     west: data?.west === 1 ? 1 : 0,
+    cityStars: data?.cityStars <= 63 ? safe(data.cityStars) : 0,
+    trailStars: data?.trailStars <= 0xffffff ? safe(data.trailStars) : 0,
     bites: safe(data?.bites),
     dashBites: safe(data?.dashBites),
     chain: safe(data?.chain),
     spare: safe(data?.spare),
     noDash: data?.noDash === 1 ? 1 : 0,
     map: 0,
+    stageId: null,
     character: 0,
     audio: (data?.audio ?? legacy?.audio) !== false,
     shareCounts: data?.shareCounts === true,
@@ -77,6 +86,7 @@ export function restore(data, legacy) {
     profile.xp = profile.cleared * 2000 + earnedBadges(profile).reduce((sum, b) => sum + b.xp, 0)
   }
   select(profile, 'map', data?.map)
+  select(profile, 'stageId', data?.stageId)
   select(profile, 'character', data?.character)
   return profile
 }
@@ -93,6 +103,7 @@ export function startReceipt(profile) {
     heroes: [],
     first: false,
     next: null,
+    nextStage: null,
     finished: false,
   }
 }
@@ -110,7 +121,14 @@ export function bank(profile, run, receipt) {
   receipt.bites = run.count
   receipt.dashBites = run.dashBites
   receipt.finished = !!run.finish || run.expired
-  if (run.finish) {
+  if (run.finish && run.challenge) {
+    const bit = 1 << run.challenge.id
+    const mask = allStars(profile) | bit
+    receipt.first = !(allStars(profile) & bit)
+    profile.cityStars = mask & 63
+    profile.trailStars = mask >>> 6
+    receipt.nextStage = nextStage(mask, run.challenge.id)
+  } else if (run.finish) {
     profile.spare = Math.max(profile.spare, Math.floor(run.timeLimit - run.t))
     if (!run.dashes) profile.noDash = 1
     receipt.first = !clearedMap(profile, run.map)
@@ -119,6 +137,7 @@ export function bank(profile, run, receipt) {
     } else {
       if (receipt.first) profile.cleared++
       if (run.map + 1 < campaign.length) receipt.next = run.map + 1
+      else receipt.nextStage = 0
     }
   }
   // All milestones are monotonic, so deriving ownership avoids a second, stale list in the save.
@@ -131,10 +150,11 @@ export function bank(profile, run, receipt) {
   oldHeroes.forEach((wasOpen, i) => {
     if (!wasOpen && permitted(profile, 'character', i)) receipt.heroes.push(i)
   })
-  if (receipt.first && !run.stage.bonus) {
+  if (receipt.first && !run.challenge && !run.stage.bonus) {
     select(profile, 'character', heroFor(run.map))
     if (receipt.next !== null) select(profile, 'map', receipt.next)
   }
+  if (receipt.first && receipt.nextStage !== null) select(profile, 'stageId', receipt.nextStage)
   return (
     receipt.finished ||
     oldRank !== rankOf(profile.xp).rank ||

@@ -2,10 +2,11 @@ import * as T from 'three'
 import { group, mesh, ball, tube } from './mesh.js'
 import { creature } from './creature.js'
 import { heroes } from './adventure.js'
+import { challenges } from './challenges.js'
 import { badges } from './progress.js'
 
 // Render small transparent portraits once, using the same renderer and models as play.
-export function gallery(gl, scene, geo, mat, shopMat) {
+export function gallery(gl, scene, geo, mat, shopMat, mobile) {
   const portraits = heroes.map((_, i) => creature(scene, i))
   const stage = new T.Scene()
   stage.add(new T.HemisphereLight(0xfffdff, 0xffe1ff, 2.07))
@@ -13,7 +14,7 @@ export function gallery(gl, scene, geo, mat, shopMat) {
   key.position.set(-4, 9, 6)
   stage.add(key)
   const canvas = gl.domElement
-  const n = Math.min(canvas.width, canvas.height, 320)
+  const n = Math.min(canvas.width, canvas.height, mobile ? 160 : 320)
   const ico = document.createElement('canvas')
   ico.width = ico.height = n
   const pen = ico.getContext('2d')
@@ -45,8 +46,8 @@ export function gallery(gl, scene, geo, mat, shopMat) {
       hover: 0.17,
     })
     const img = shot(camera)
-    scene.add(hero.root)
-    hero.root.visible = hero.shadow.visible = false
+    stage.remove(hero.root)
+    scene.remove(hero.shadow)
     return img
   })
   const sets = [
@@ -137,15 +138,15 @@ export function gallery(gl, scene, geo, mat, shopMat) {
     return img
   })
   const stamps = {}
-  for (const { art } of badges) {
-    if (art === 'clock') continue
+  for (const { art } of [...badges, ...challenges]) {
+    if (art === 'clock' || stamps[art]) continue
     const obj = mesh(stage, geo[art], mat)
     const bounds = new T.Box3().setFromObject(obj)
     obj.position.sub(bounds.getCenter(new T.Vector3()))
     const { x, y, z } = bounds.getSize(new T.Vector3())
     const a = Math.max(x, y, z) * 0.61
     const camera = new T.OrthographicCamera(-a, a, a, -a, 0.01, 20)
-    camera.position.set(0.6, art === 'donut' || art === 'melon' ? 3.85 : 1.05, 5)
+    camera.position.set(0.6, ['donut','melon','pizza','cab','corvette','springPad','butter','waffle','block','croissant','pancake'].includes(art) ? 3.85 : 1.05, 5)
     camera.lookAt(0, 0, 0)
     stamps[art] = shot(camera)
     stage.remove(obj)

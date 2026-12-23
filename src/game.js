@@ -17,7 +17,8 @@ import {
   clearedMap,
   heroFor,
 } from './progress.js'
-import { choices, preview, results, timeout, achievements } from './choices.js'
+import { allStars, available, challenges, crowned, objective } from './challenges.js'
+import { levelLabel, choices, preview, results, timeout, achievements } from './choices.js'
 import { letter } from './title.js'
 import * as sound from './sound.js'
 import { news, feedback } from './updates.js'
@@ -39,9 +40,29 @@ function read(k) {
   }
 }
 const phone = window.webkit?.messageHandlers?.eatEverything
+const practice = typeof LOCAL_PREVIEW !== 'undefined' && LOCAL_PREVIEW && location.hash === '#practice'
 const profile = phone
   ? restore(window.eatEverythingSave)
   : restore(read(key), read('eat-everything.island.1'))
+// Local, opt-in frame counter. Only the player can see it.
+const previewMeter = typeof LOCAL_PREVIEW !== 'undefined' && LOCAL_PREVIEW && /^#fps(-mobile)?$/.test(location.hash)
+const meter = previewMeter || (phone && window.eatEverythingShowFPS === true)
+  ? document.createElement('span') : null
+let sampleTime = 0, sampleFrames = 0
+if (meter) {
+  meter.id = 'fps'
+  meter.setAttribute('aria-live', 'off')
+  app.append(meter)
+}
+function reportFrame(seconds) {
+  sampleTime += seconds
+  sampleFrames++
+  if (sampleTime < 1) return
+  const {calls, triangles} = world.stats
+  meter.textContent = Math.round(sampleFrames / sampleTime) + ' FPS · ' + calls + ' draws · ' +
+    Math.round(triangles / 1000) + 'k tris · ' + canvas.width + '×' + canvas.height
+  sampleTime = sampleFrames = 0
+}
 const platform = typeof TEST_COUNTS !== 'undefined' && TEST_COUNTS ? 'test' : phone ? 'ios' : 'web'
 const metrics = counters(platform)
 if (!sharingAvailable) profile.shareCounts = false
@@ -56,6 +77,7 @@ let audio = profile.audio,
   selection = 'map'
 let pendingSave
 function save() {
+  if (practice) return
   clearTimeout(pendingSave)
   pendingSave = undefined
   profile.audio = audio
@@ -70,7 +92,7 @@ function save() {
 let mode = 'home',
   dialog = '',
   world,
-  run = new Run(847, profile.map, profile.character),
+  run = new Run(847, profile.map, profile.character, profile.stageId),
   seed = 747
 let t = 0,
   pan = 0,
@@ -79,10 +101,14 @@ let t = 0,
   lastPop = 0,
   hudBottom = 0,
   lastXP = -1,
+  lastScore = -1,
+  lastCombo = -1,
+  lastCool = -1,
   noticeUntil = 0,
   lastSecond = -1
 let stick = null,
   endingNoise = false
+run.champ = crowned(profile)
 const held = new Set(),
   look = { x: 0, y: 0 }
 const keys = ['KeyA', 'KeyD', 'KeyS', 'KeyW', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
@@ -114,14 +140,18 @@ function buttons() {
   el('badgeCount').textContent = earnedBadges(profile).length + '/' + badges.length
   el('xp').textContent = num(award ? profile.xp - award.startXP : 0)
   el('tagline').textContent =
-    (run.stage.bonus ? '' : 'Level ' + (run.map + 1) + ' · ') +
+    levelLabel(run) + ' · ' +
     run.stage.name + ' · ' + run.stage.seconds + 's'
-  el('islandPic').src = world.views[run.map]
+  el('islandPic').src = run.challenge ? world.stamps[run.challenge.art] : world.views[run.map]
   el('facePic').src = el('abilityPic').src = world.thumb[run.character]
   el('heroCount').textContent =
     heroes.filter((_, i) => permitted(profile, 'character', i)).length + '/' + heroes.length
-  el('mapCount').textContent = maps.filter((_, i) => permitted(profile, 'map', i)).length + '/' + maps.length
+  const openLevels = maps.filter((_, i) => permitted(profile, 'map', i)).length +
+    challenges.filter(c => practice || available(allStars(profile), c.id)).length
+  el('mapCount').textContent = openLevels + '/' + (maps.length + challenges.length)
   el('guideTip').textContent = run.stage.dodge ?? run.stage.tip
+  el('steerHint').textContent = run.challenge ? run.stage.goal : 'Tap to move · Drag to steer'
+  el('keyHint').hidden = !!run.challenge
   el('playerName').textContent = run.hero.name
   el('perk').textContent = run.hero.ability
   canvas.setAttribute('aria-label', run.hero.name + ' in ' + run.stage.name)
@@ -138,24 +168,26 @@ function close() {
 }
 function setLevel() {
   el('level').textContent = 'Size ' + (run.level + 1)
-  el('target').textContent = run.boss ? run.stage.goal : 'Next · ' + run.stage.targets[run.level]
+  el('target').textContent = run.challenge ? objective(run) : run.boss ? run.stage.goal : 'Next · ' + run.stage.targets[run.level]
 }
-function reset(home = false) {
+function reset(home = false, challengeId = profile.stageId) {
   if (mode === 'play' && !award?.finished) track('round', run.started ? 'left' : 'cancelled')
   dialog = ''
   close()
   clear()
   world.reset()
-  run = new Run(seed++, profile.map, profile.character)
+  run = new Run(seed++, profile.map, profile.character, challengeId)
+  run.champ = crowned(profile)
   mode = home ? 'home' : 'play'
   actions.reset()
   track('screen', mode)
+  if (meter) sampleFrames = sampleTime = 0
   if (!home) track('round', 'opened')
   pan = home ? 0 : reduced ? 1 : 0
   award = home ? null : startReceipt(profile)
   el('milestone').hidden = true
   messageTime = lastPop = 0
-  lastXP = lastSecond = -1
+  lastXP = lastCombo = lastCool = lastSecond = -1
   hudBottom = 0
   endingNoise = false
   el('floats').replaceChildren()
@@ -176,7 +208,7 @@ function show(name, i = 0) {
   let body = ''
   if (name === 'map' || name === 'character') {
     selection = name
-    body = choices(name, profile, world)
+    body = choices(name, profile, world, practice)
   } else if (name === 'preview') {
     body = preview(selection, i, world)
   } else if (name === 'result') {
@@ -228,10 +260,10 @@ function show(name, i = 0) {
         ' for a boost. ' +
         stage.tip +
         (stage.dodge ? '. ' + stage.dodge + ' until size 4. Then smash through!' : '.') +
-        '</p><p>Reach size 6 and <strong>' +
+        (run.challenge ? '</p><p><strong>' : '</p><p>Reach size 6 and <strong>') +
         stage.goal.toLowerCase().replace('!', '') +
         '</strong> before time runs out' +
-        (clearedMap(profile, run.map) ? '' : ' to unlock ' + reward) +
+        (run.challenge || clearedMap(profile, run.map) ? '' : ' to unlock ' + reward) +
         '.</p><p>Each bite earns XP. Chain bites for up to 5× XP. Keep your XP even if time runs out. Tap the trophy to see badges.</p>'
       : '<p><strong>' +
         clockText(run.secondsLeft) +
@@ -240,13 +272,13 @@ function show(name, i = 0) {
         ' XP · ' +
         run.count +
         ' bites</p><p><strong>' +
-        (run.boss ? stage.goal : 'Next · ' + stage.targets[run.level]) +
+        (run.challenge ? objective(run) : run.boss ? stage.goal : 'Next · ' + stage.targets[run.level]) +
         '</strong></p>'
     body =
       '<h2 id="title">' +
       (isHelp ? 'How to play' : 'Paused') +
       '</h2><p class="where">' +
-      (stage.bonus ? 'Special' : 'Level ' + (run.map + 1)) +
+      levelLabel(run) +
       ' · ' +
       stage.name +
       '</p>' +
@@ -267,6 +299,7 @@ function show(name, i = 0) {
       '<button class="action" data-act="close">' +
       (isHelp ? 'Got it' : 'Resume') +
       '</button></div>' +
+      (!isHelp ? '<button class="underline" data-act="levels">Levels</button>' : '') +
       (isHelp ? '<button class="underline privacy" data-act="feedback">Feedback</button><button class="underline privacy" data-act="privacy">Privacy</button>' : '')
   }
   modal.dataset.dialog = name
@@ -275,6 +308,30 @@ function show(name, i = 0) {
   modal.scrollTop = 0
   const focus = modal.querySelector('.action,[aria-pressed=true]')
   focus?.focus({ preventScroll: true })
+  if (name === 'map') {
+    const list = modal.querySelector('.levelList')
+    const groups = [...list.querySelectorAll('.levelGroup')]
+    const jumps = modal.querySelectorAll('.levelJumps button')
+    const updateJump = () => {
+      const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 2
+      const current = atEnd ? groups.length - 1 : groups.filter(g => g.offsetTop <= list.scrollTop + 48).length - 1
+      jumps.forEach((b, i) => b.setAttribute('aria-current', String(i === current)))
+    }
+    list.onscroll = updateJump
+    const active = focus?.closest('.levelGroup')
+    const target = i ? groups[i] : active
+    if (target) list.scrollTop = target.offsetTop
+    if (!i && focus && focus.getBoundingClientRect().bottom > list.getBoundingClientRect().bottom)
+      focus.scrollIntoView({ block: 'nearest' })
+    updateJump()
+  }
+}
+function chooseStage(id) {
+  if (!challenges[id]) return false
+  if (practice) profile.stageId = id
+  else if (!select(profile, 'stageId', id)) return false
+  save()
+  return true
 }
 function dismiss() {
   if (dialog === 'newBadges') return show(run.finish ? 'result' : 'timeout')
@@ -339,13 +396,17 @@ function collectXP() {
   const bonus = award.bonus
   const previousRank = rankOf(profile.xp).rank
   const milestone = bank(profile, run, award)
+  if (practice && run.finish && run.challenge) {
+    award.nextStage = (run.challenge.id + 1) % challenges.length
+    profile.stageId = award.nextStage
+  }
   if (earned) track('xp', 'earned', earned)
   if (award.bonus > bonus) track('xp', 'bonus', award.bonus - bonus)
   for (const badge of award.badges.slice(count)) track('badge', badge.name)
   for (const id of award.heroes.slice(heroCount)) track('unlocked', heroes[id].name)
   if (award.first) {
     track('round', 'first_clear')
-    if (award.next !== null) track('unlocked', maps[award.next].name)
+    if (!run.challenge && award.next !== null) track('unlocked', maps[award.next].name)
   }
   const ranks = rankOf(profile.xp).rank - previousRank
   if (ranks > 0) track('gameplay', 'rank_up', ranks)
@@ -388,7 +449,7 @@ function handle() {
     ) {
       phone.postMessage({ action: ev.type })
     }
-    world.effect(run, ev)
+    world.effect(ev)
     if (ev.type === 'grab') pop(ev)
     if (ev.type === 'chomp') biggestBite = Math.max(biggestBite, ev.it.tier)
     if (ev.type === 'large' && t > messageTime) {
@@ -421,7 +482,9 @@ function handle() {
       sound.up()
       el('floats').replaceChildren()
       const canSmash = run.hazards.length && ev.level === crushLevel
-      hint(run.boss ? 'Catch it!' : canSmash ? 'Smash through!' : run.stage.calls[ev.level])
+      if (run.challenge && run.challenge.id !== 5) {
+        if (run.challenge.id === 3) hint(run.level === 2 ? 'Eat cars!' : 'Eat cones!')
+      } else hint(run.boss ? 'Catch it!' : canSmash ? 'Smash through!' : run.stage.calls[ev.level])
       if (!reduced) el('flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 362 })
     }
     if (ev.type === 'timeout') {
@@ -431,7 +494,7 @@ function handle() {
       sound.timeUp()
       show('timeout')
     }
-    if (ev.type === 'island') {
+    if (ev.type === 'island' || ev.type === 'goal') {
       mode = 'end'
       clear()
       buttons()
@@ -449,13 +512,24 @@ function tracker() {
     const [x, y] = world.project(run.destination.x, 0, run.destination.z)
     marker.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%, -50%)'
   }
-  const b = run.boss,
-    arrow = el('arrow')
+  const arrow = el('arrow')
+  let b = run.boss
+  if (!b && run.challenge && run.started) {
+    let nearest = Infinity
+    for (const item of run.items) {
+      if (!item.marked || item.hidden || item.state || item.tier > run.level) continue
+      const distance = (item.x - run.x) ** 2 + (item.z - run.z) ** 2
+      if (distance < nearest) {
+        nearest = distance
+        b = item
+      }
+    }
+  }
   if (!b || run.finish) {
     arrow.setAttribute('hidden', '')
     return
   }
-  const [u, v] = world.project(b.x, 5.31, b.z)
+  const [u, v] = world.project(b.x, run.challenge?.boss ? 3 : run.boss ? 5.31 : 0.6, b.z)
   const dx = u - innerWidth / 2,
     dz = v - innerHeight / 2
   const length = Math.hypot(dx, dz) || 1
@@ -477,7 +551,7 @@ function tracker() {
   )
   const x = outside ? innerWidth / 2 + dx * range : u
   const y = outside ? innerHeight / 2 + dz * range : v - radius * 1.11
-  arrow.toggleAttribute('hidden', length < radius * 0.68)
+  arrow.toggleAttribute('hidden', ((!run.boss || run.challenge?.boss) && !outside) || length < radius * 0.68)
   arrow.style.transform =
     'translate(-50%,-50%) translate(' +
     x +
@@ -500,19 +574,29 @@ function hud() {
     lastSecond = seconds
   }
   const xp = profile.xp - award.startXP
-  if (xp !== lastXP) {
+  if (xp !== lastXP || run.score !== lastScore) {
+    lastScore = run.score
     lastXP = xp
     el('xp').textContent = num(xp)
-    el('fill').style.transform = 'scaleX(' + run.progress + ')'
+    if (run.challenge) setLevel()
+    const fraction = run.challenge ? run.score / run.challenge.target : run.progress
+    el('fill').style.transform = 'scaleX(' + fraction + ')'
   }
-  el('guide').hidden = run.started
-  el('chain').hidden = run.combo <= 1
-  if (run.combo > 1) {
+  if (run.started && !el('guide').hidden) el('guide').hidden = true
+  if (lastCombo !== run.combo) {
+    lastCombo = run.combo
+    el('chain').hidden = run.combo <= 1
     el('mult').textContent = run.combo + '× combo'
-    el('chainFill').style.transform = 'scaleX(' + clamp(run.chainTime / run.hero.chain) + ')'
   }
-  el('dash').setAttribute('aria-disabled', run.cool > 0 ? 'true' : 'false')
-  el('dash').style.setProperty('--cd', (100 * run.cool) / run.hero.cool + '%')
+  if (run.combo > 1)
+    el('chainFill').style.transform = 'scaleX(' + clamp(run.chainTime / run.hero.chain) + ')'
+  const cooldown = Math.ceil(100 * run.cool / run.hero.cool)
+  if (lastCool !== cooldown) {
+    if (lastCool < 0 || !lastCool || !cooldown)
+      el('dash').setAttribute('aria-disabled', cooldown ? 'true' : 'false')
+    el('dash').style.setProperty('--cd', cooldown + '%')
+    lastCool = cooldown
+  }
   if (t >= noticeUntil) el('milestone').hidden = true
   const perk = run.sliding
     ? 'Ice boost!'
@@ -567,6 +651,20 @@ modal.addEventListener('click', (e) => {
     return reset(true)
   }
   switch (action) {
+    case 'levelJump': {
+      const list = modal.querySelector('.levelList')
+      list.scrollTop = list.querySelectorAll('.levelGroup')[Number(b.dataset.index)].offsetTop
+      return
+    }
+    case 'stage':
+      if (dialog === 'map' && chooseStage(Number(b.dataset.index))) {
+        track('selected', challenges[profile.stageId].name)
+        reset(true)
+      }
+      return
+    case 'levels':
+      if (mode !== 'home') reset(true)
+      return show('map', dialog === 'news' ? 1 : 0)
     case 'feedback':
       return show('feedback')
     case 'sendFeedback': {
@@ -615,8 +713,12 @@ modal.addEventListener('click', (e) => {
     case 'home':
       return reset(true)
     case 'retry':
-      return reset()
+      return reset(false, run.challenge?.id)
     case 'next':
+      if (award.nextStage !== null) {
+        if (chooseStage(award.nextStage)) reset()
+        return
+      }
       select(profile, 'map', award.next)
       save()
       return reset()
@@ -810,7 +912,9 @@ function frame(now) {
       }
       if (mode === 'play') hud()
       if (mode === 'end') {
-        if (run.finish > 3.08 && !endingNoise) {
+        if (run.challenge && !run.boss) {
+          if (run.finish > 0.65) show('result')
+        } else if (run.finish > 3.08 && !endingNoise) {
           sound.gulp()
           endingNoise = true
         }
@@ -822,6 +926,7 @@ function frame(now) {
     }
     world.render(run, t, dt, pan, look)
     if (mode === 'play') tracker()
+    if (meter) reportFrame(elapsed)
   }
   requestAnimationFrame(frame)
 }
@@ -829,7 +934,9 @@ async function init() {
   if (window.eatEverythingRetry) track('button', 'startup_retry')
   try {
     await letter(el('logo'))
-    world = makeWorld(canvas, reduced)
+    const mobile = !!phone || matchMedia('(pointer: coarse)').matches ||
+      navigator.maxTouchPoints > 1 || (!!meter && location.hash === '#fps-mobile')
+    world = makeWorld(canvas, reduced, mobile)
     world.render(run, 0.133, 0, 0, look)
   } catch (err) {
     track('system', 'startup_failed')
@@ -845,11 +952,17 @@ async function init() {
   track('system', 'ready')
   track('screen', 'home')
   el('loading').hidden = true
+  if (practice) show('map', 1)
   if (phone) requestAnimationFrame(() => phone.postMessage({ action: 'ready' }))
   window.addEventListener('resize', () => {
     clear()
     hudBottom = 0
     world.resize()
+    if (dialog === 'map') {
+      const jump = modal.querySelector('[aria-current=true]')
+      const list = modal.querySelector('.levelList')
+      if (jump) list.scrollTop = list.querySelectorAll('.levelGroup')[Number(jump.dataset.index)].offsetTop
+    }
     world.render(run, t, 0, pan, look)
   })
   previous = performance.now()

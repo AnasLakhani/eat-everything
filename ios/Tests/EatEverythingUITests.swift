@@ -23,6 +23,9 @@ final class EatEverythingUITests: XCTestCase {
 
     func testOfflineGame() {
         XCUIDevice.shared.orientation = .portrait
+        #if DEBUG
+        app.launchArguments.append("-ShowGameFPS")
+        #endif
         app.launch()
         XCTAssertTrue(app.buttons["Play"].firstMatch.waitForExistence(timeout: 40), app.debugDescription)
         tap("How to play")
@@ -50,6 +53,11 @@ final class EatEverythingUITests: XCTestCase {
         tap("Dash")
         let size = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "Size [2-6]")).firstMatch
         XCTAssertTrue(size.waitForExistence(timeout: 6))
+        #if DEBUG
+        // Record simulator workload without imposing a device frame-rate threshold.
+        let meter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " FPS · ")).firstMatch
+        if meter.exists { print("Simulator rendering: " + meter.label) }
+        #endif
         picture("04 Run")
         tap("Pause")
         XCTAssertTrue(app.buttons["Resume"].firstMatch.waitForExistence(timeout: 5))

@@ -76,6 +76,7 @@ export function gameActions(count) {
             count('gameplay', 'size_' + (ev.level + 1))
             if (ev.level === 5) count('gameplay', 'chase')
             break
+          case 'goal':
           case 'island': count('round', 'won'); break
           case 'timeout': count('round', 'timed_out'); break
           // Local obstacle feedback doesn't send new labels to the counts receiver.

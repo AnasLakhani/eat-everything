@@ -14,7 +14,15 @@
 
 Start with fries and donuts. Grow big enough to swallow cars, shops and eventually whole towers. When the Mega Burger starts running, cut across the block to catch it.
 
-Eat Everything is a mobile-friendly Three.js arcade game with nine playable monsters, 14 achievements and eight islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
+Eat Everything is a mobile-friendly Three.js arcade game with nine playable monsters, 19 achievements, 36 numbered levels and two special islands. The clock starts on your first move. XP stays with you even on a timeout. Your monster starts small again each round.
+
+## Levels
+
+Open **Levels**, pick a level and press **Play**. Use the numbered shortcuts to jump through the list or the star to find Christmas Village and Wild West. Your selection stays with you when you switch characters or reopen the game.
+
+Levels 1–6 are the original islands. **Next level** on Moon Base takes you to Level 7, Corner Café. You can also jump directly to levels 7–11 from a fresh save. Levels 7–36 span Snack City, Coral Coast, Toy Box, Cloud Kitchen and Dino Valley. Clear four in a group to open its finale and the next group. All six earn a badge and a one-time 500 XP bonus. Clear all 30 to wear a gold crown.
+
+For local playtesting, append `#practice` to a fresh `npm run dev` or `npm run lan` URL with no counts receiver configured. Levels 7–36 are all open and progress stays in memory. Reload the page without the fragment for normal saves and unlocks.
 
 ## What's new · December 23, 2026
 

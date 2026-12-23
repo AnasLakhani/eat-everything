@@ -23,6 +23,12 @@ GAME_BUNDLE_ID = com.example.youruniquegame
 
 The app loads only the bundled HTML in WebKit. Its native bridge stores XP, lifetime badge progress, island clears, selected level, character and sound preference in the app's own defaults. Build 1's completed islands grant 2,000 XP each plus their one-time badge rewards. The original storage key stays the same. Browser saves are independent. The game respects Reduce Motion and disables gameplay haptics when muted. The in-app privacy information is under **How to play → Privacy**.
 
+## Checking frame rate
+
+For an on-device test in Xcode, add `-ShowGameFPS` under **Run → Arguments Passed On Launch** in the Debug scheme. The overlay shows recent animation frames per second, draw calls, triangles and the 3D drawing buffer size. The UI test records a sample when available. Use a real iPhone for performance decisions. The simulator shares the Mac's graphics hardware.
+
+For a separate Safari comparison on the same device, append `#fps` to the local Wi-Fi preview URL and reload. Both diagnostics are local and send no performance data. Release builds ignore the Xcode switch. A new iOS build is required for a change to reach installed copies.
+
 ## Sharing and distribution
 
 The default build has no analytics endpoint. The [optional receiver](../ANALYTICS.md) needs separate configuration. Review the privacy manifest, in-game policies and App Store disclosures for the features in your distribution. The arithmetic prompt does not verify parental consent.

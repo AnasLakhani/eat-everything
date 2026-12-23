@@ -25,6 +25,7 @@ test('six first clears unlock islands in order and preserve the original charact
     assert.ok(bank(profile, run, award))
     assert.equal(award.first, true)
     assert.equal(award.next, i === campaign.length - 1 ? null : i + 1)
+    assert.equal(award.nextStage, i === campaign.length - 1 ? 0 : null)
     assert.equal(award.badges[0].field, i)
     assert.equal(profile.cleared, i + 1)
     assert.equal(profile.map, Math.min(i + 1, campaign.length - 1))

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { paintTrail } from './trail-art.js'
 import { paintGround, paintSky, shore } from './terrain.js'
 import { random, PI } from './island.js'
 import { mesh, group, ball, tex, plain, bake } from './mesh.js'
@@ -94,7 +95,8 @@ function water(c, w) {
     c.fill()
   }
 }
-export function coast(scene) {
+export function coast(scene, mobile) {
+  const textureSize = mobile ? 1280 : 2048
   const island = group(scene)
   const path = new T.Shape()
   path.moveTo(-31, -35)
@@ -165,9 +167,10 @@ export function coast(scene) {
     )
     o.castShadow = false
   }
-  function select(map) {
-    if (map === current) return
-    current = map
+  function select(map, trail = null) {
+    const key = trail === null ? map : 100 + trail
+    if (key === current) return
+    current = key
     const frame = map ? shore(map) : path
     road.geometry.dispose()
     road.geometry = new T.ShapeGeometry(frame, 48)
@@ -183,7 +186,7 @@ export function coast(scene) {
     })
     sand.color.set([0xffbb60, 0xf59d42, 0x6397ec, 0xe479af, 0xb33b24, 0x6c4ee1, 0x589ed0, 0xa03f28][map])
     if (ground.map) ground.map.dispose()
-    ground.map = tex(2048, 2048, map ? (c, w) => paintGround(c, w, map) : streets)
+    ground.map = tex(textureSize, textureSize, trail !== null ? (c,w) => paintTrail(c,w,trail) : map ? (c, w) => paintGround(c, w, map) : streets)
     ground.needsUpdate = true
     sea.material.color.set([0xffffff, 0x68ffe5, 0xc698fc, 0xcbd1ff, 0xd24c5c, 0x533a97, 0x38679c, 0x6aeaca][map])
     paintSky(sky.image.getContext('2d'), 1024, 512, map)

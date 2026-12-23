@@ -1,8 +1,12 @@
+import { frameBudget, renderRatio } from './render-budget.js'
+import { trailModels } from './trail-models.js'
+import { trailArt } from './trail-art.js'
+import { cityArt } from './city-art.js'
 import * as T from 'three'
 import { groundPoint } from './controls.js'
 import { levels, clamp, PI, TAU, mix, biteDuration, carScale } from './island.js'
 import { biteLayers, drawBuildingBite } from './building-bite.js'
-import { group, mesh, ball, plain, softShadow, V, batch, instance } from './mesh.js'
+import { buildProps, flushBatch, group, mesh, ball, plain, softShadow, V, batch, instance } from './mesh.js'
 import { makeModels, storefronts } from './models.js'
 import { creature } from './creature.js'
 import { coast } from './coast.js'
@@ -24,7 +28,6 @@ const view = V(),
   proj = new T.Matrix4(),
   frustum = new T.Frustum(),
   bound = new T.Sphere()
-const palette = [0xffed42, 0xff485d, 0x5bffee, 0xa0f630, 0xffffff, 0xff9432]
 const forMenu = [
   // kind, horizontal offset, height, depth, display size, rotation about Z, pitch
   ['burger', -0.36, 0.079, 0.88, 1.224, 0.303, 0.232],
@@ -32,12 +35,13 @@ const forMenu = [
   ['pizza', 0.338, -0.148, 0.87, 1.06, -0.44, 0.83],
   ['fries', -0.318, -0.153, 0.69, 1.033, 0.353, 0.021],
 ]
-export function makeWorld(canvas, quiet) {
+export function makeWorld(canvas, quiet, mobile = false) {
+  const budget = frameBudget()
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(48, 1, 0.05, 420)
   const gl = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !mobile,
     alpha: true,
     powerPreference: 'high-performance',
   })
@@ -47,8 +51,10 @@ export function makeWorld(canvas, quiet) {
       ext = ctx.getExtension('WEBGL_debug_renderer_info')
     return ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''
   }
-  const land = coast(scene)
-  const geo = { ...makeModels(), ...makeWildModels(), ...makeExpansionModels() },
+  const land = coast(scene, mobile)
+  const geo = buildProps(mobile, () => ({
+    ...makeModels(), ...makeWildModels(), ...makeExpansionModels(), ...trailModels(),
+  })),
     batches = {},
     pieces = {},
     heights = new WeakMap(),
@@ -57,6 +63,8 @@ export function makeWorld(canvas, quiet) {
     all = []
   const modelMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 26, specular: 0x14131a })
   const sail = harbor(scene, modelMat)
+  const drawTrail = trailArt(land.island, modelMat)
+  const drawCity = cityArt(land.island, modelMat)
   const obstacles = hazardRenderer(land.island, modelMat)
   const shopMat = modelMat.clone()
   shopMat.map = storefronts()
@@ -91,16 +99,7 @@ export function makeWorld(canvas, quiet) {
       o.castShadow = false
     }
   }
-  const bits = batch(
-    scene,
-    new T.BoxGeometry(1, 1, 1),
-    new T.MeshBasicMaterial({ color: 0xffffff }),
-    160,
-    false,
-  )
   const flakes = batch(land.island, new T.SphereGeometry(0.063, 5, 3), plain(0xffffff), 89, false)
-  const particles = []
-  for (let i = 0; i < 160; i++) bits.setColorAt(i, new T.Color(palette[i % palette.length]))
   const hemi = new T.HemisphereLight(0xfff7ff, 0xffddff, 1.91)
   scene.add(hemi)
   const light = new T.DirectionalLight(0xfff7eb, 2.26)
@@ -109,9 +108,10 @@ export function makeWorld(canvas, quiet) {
   const edge = new T.DirectionalLight(0xa7dfff, 1.12)
   edge.position.set(4, 6, -9)
   scene.add(edge)
-  gl.shadowMap.enabled = !softGPU
+  // On phones keep the soft contact shadows already drawn under the hero and props.
+  gl.shadowMap.enabled = !softGPU && !mobile
   gl.shadowMap.type = T.PCFShadowMap
-  light.castShadow = true
+  light.castShadow = gl.shadowMap.enabled
   const res = matchMedia('(pointer:coarse)').matches ? 1024 : 1536
   light.shadow.mapSize.set(res, res)
   light.shadow.bias = -0.00055
@@ -139,101 +139,68 @@ export function makeWorld(canvas, quiet) {
     shake = 0,
     inhale = 0,
     chew = 1,
-    burst = false,
+    finalShakePlayed = false,
     scale = 1
   function resize() {
     w = innerWidth
     h = innerHeight
     aspect = w / h
     camera.aspect = aspect
-    gl.setPixelRatio(Math.min(devicePixelRatio, 1.8, Math.sqrt((softGPU ? 920000 : 2200000) / (w * h))))
-    gl.setSize(w, h, false)
+    budget.reset()
+    applyResolution()
+  }
+  function applyResolution() {
+    const ratio = renderRatio(w, h, devicePixelRatio, mobile, softGPU, budget.quality)
+    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
+      gl.setDrawingBufferSize(w, h, ratio)
   }
   resize()
-  const images = gallery(gl, scene, geo, modelMat, shopMat)
+  const images = gallery(gl, scene, geo, modelMat, shopMat, mobile)
   let lastMap = -1
-  function emit(x, y, z, r, amount) {
-    if (quiet) return
-    for (let i = 0; i < amount; i++) {
-      const a = Math.random() * TAU,
-        s = (1 + Math.random() * 4) * r
-      particles.push({
-        x,
-        y,
-        z,
-        r,
-        age: 0,
-        life: 0.32 + Math.random() * 0.34,
-        dx: Math.cos(a) * s,
-        dy: r * (1 + Math.random() * 6),
-        dz: Math.sin(a) * s,
-        roll: Math.random() * TAU,
-      })
-    }
-    if (particles.length > 160) particles.splice(0, particles.length - 160)
-  }
-  function effect(run, ev) {
-    if (ev.type === 'smash') emit(ev.it.x, 1, ev.it.z, 1.6, 16)
+  function effect(ev) {
     if (ev.type === 'grab' && ev.it.tier >= 3 && !quiet)
       inhale = Math.max(inhale, biteDuration(ev.it.tier) - ev.it.age)
-    if (ev.type === 'spring' || ev.type === 'magnet') emit(run.x, run.r, run.z, run.r, 28)
     if (ev.type === 'chomp') {
-      const r = run.r
       const big = ev.it.tier >= 3
       if (big && !quiet) chew = 0
-      emit(run.x, r * 1.51, run.z + 0.412 * r, r, big ? 8 : ev.it.tier < 2 ? 6 : 13)
       shake = Math.max(shake, big ? 0.025 : 0.02 + ev.it.tier * 0.012)
-    } else if (ev.type === 'grow') {
-      emit(run.x, run.r, run.z, run.r, 34)
+    } else if (ev.type === 'grow' || ev.type === 'goal') {
       shake = 0.16
     }
   }
-  function animBits(dt) {
-    bits.count = 0
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i]
-      p.age += dt
-      if (p.age >= p.life) {
-        particles.splice(i, 1)
-        continue
-      }
-      p.x += p.dx * dt
-      p.y += p.dy * dt
-      p.z += p.dz * dt
-      p.dy -= 14 * dt * p.r
-      const f = p.r * 0.11 * (1 - p.age / p.life)
-      instance(bits, p.x, p.y, p.z, f, p.age * 7, p.age * 3, p.roll + p.age * 9, f * 1.5, f * 0.65)
-    }
-    bits.instanceMatrix.needsUpdate = true
-  }
-  let facing = 0
+  let facing = 0, activeHero = null
   function reset() {
+    budget.reset()
     facing = 0
     walk = shake = followX = followZ = inhale = 0
     chew = 1
     scale = 1
-    burst = false
-    particles.length = 0
+    finalShakePlayed = false
   }
   function render(run, t, dt, start, look) {
     const hero = images.portraits[run.character]
-    for (const a of images.portraits) {
-      a.root.visible = a === hero
-      if (a !== hero) a.shadow.visible = false
+    if (activeHero !== hero) {
+      if (activeHero) scene.remove(activeHero.root, activeHero.shadow)
+      scene.add(hero.root, hero.shadow)
+      hero.root.visible = true
+      activeHero = hero
     }
-    if (lastMap !== run.map) {
-      lastMap = run.map
-      land.select(run.map)
+    if (mobile && start === 1 && run.started && !run.finish && budget.sample(dt)) applyResolution()
+    const trail = run.challenge?.id >= 6
+    const sceneId = trail ? 100 + run.challenge.id : run.map
+    if (lastMap !== sceneId) {
+      lastMap = sceneId
+      land.select(run.map, trail ? run.challenge.id : null)
       for (let i = 0; i < props.length; i++) props[i].children[0].geometry = geo[run.stage.food[i]]
       mega.geometry = geo[run.stage.boss]
       fog.color.set([0x98e6ff, 0xb7fdd2, 0xb2cafa, 0xffc9eb, 0xffb890, 0x8984e3, 0x93d5f3, 0xffbf77][run.map])
       hemi.groundColor.set([0xffddff, 0xffe9bf, 0xbacbff, 0xffd3ec, 0xffbe91, 0xc6bafe, 0xacc6ff, 0xffd291][run.map])
     }
     const home = 1 - ease(start),
-      end = run.finish
+      end = run.challenge && !run.boss ? 0 : run.finish
     const ascend = ease((end - 0.32) / 1.38),
       swallow = ease((end - 1.6) / 1.52)
-    const chase = run.boss ? ease(run.boss.time / 0.91) : 0
+    const chase = run.challenge?.boss ? 1 : run.boss ? ease(run.boss.time / 0.91) : 0
     const final = ease((end - 3.08) / 0.416)
     const move = clamp(Math.hypot(run.vx, run.vz) / levels[run.level].speed) * (1 - ascend)
     walk += dt * (3 + move * 11)
@@ -241,7 +208,7 @@ export function makeWorld(canvas, quiet) {
     const leap = run.spring && !end ? Math.sin((Math.PI * run.spring) / 0.6) : 0
     const r = mix(mix(run.r, [1.054, 0.977, 0.971, 0.919, 0.95, 0.961, 0.905, 0.931, 0.90][run.character], home), 19, ascend)
     const x = run.x * (1 - ascend),
-      z = run.z * (1 - ascend)
+      z = run.z * (1 - ascend) * (1 - home)
     const jump = Math.max(0, 1 - run.grew / 0.74) * 0.36
     const bump = quiet || run.sticky || run.skid || run.bumpAge >= 0.26
       ? 0 : Math.sin(PI * run.bumpAge / 0.26) * (run.map === 4 ? 2 : 1)
@@ -255,17 +222,22 @@ export function makeWorld(canvas, quiet) {
     const field = Math.max(1, 0.792 / aspect)
     const heroField = Math.max(1, 0.697 / aspect)
     scale = mix(scale, run.r, unit(dt, 5))
-    const playHeight = mix((10.7 + scale * 4.66) * field, 61 * Math.max(1, 0.85 / aspect), chase)
+    // The four mini chases start immediately. Keep both characters in frame on narrow phones.
+    const boss = run.challenge?.boss && home < 0.99 && run.boss
+    const chaseHeight = boss
+      ? Math.max(22, (Math.abs(boss.x-x)+10)/aspect, (Math.abs(boss.z-z)+10)*1.4)
+      : 61 * Math.max(1, 0.85 / aspect)
+    const playHeight = mix((10.7 + scale * 4.66) * field, chaseHeight, chase)
     const endH = (120 - 45 * swallow) * Math.max(1, 0.84 / aspect)
     // Show the two storefronts before the first move, then ease into the chase view.
-    const intro = (run.map === 0 || run.map === christmas) && !quiet ? 1 - ease(run.t / 0.88) : 0
+    const intro = !run.challenge && (run.map === 0 || run.map === christmas) && !quiet ? 1 - ease(run.t / 0.88) : 0
     const cityHeight = mix(playHeight, Math.max(27, 26 / Math.max(aspect, 0.4)), intro)
     const frameH = mix(mix(cityHeight, 5.74 * heroField, home), endH, ascend)
     const angle = mix(1.079 - 0.21 * intro, 0.089, home) + ascend * 0.207 - final * 0.377
     const fov = mix(39, 49, home),
       dist = frameH / (2 * Math.tan((fov * PI) / 360))
-    followX = mix(followX, x + run.vx * 0.088, unit(dt, 8.4))
-    followZ = mix(followZ, z + run.vz * 0.088, unit(dt, 8.4))
+    followX = mix(followX, boss ? (boss.x+x)/2 : x + run.vx * 0.088, unit(dt, 8.4))
+    followZ = mix(followZ, boss ? (boss.z+z)/2 : z + run.vz * 0.088, unit(dt, 8.4))
     const shakeAmt = quiet ? 0 : shake * r
     shake *= Math.exp(-11 * dt)
     aim.set(
@@ -311,8 +283,8 @@ export function makeWorld(canvas, quiet) {
           0.71 + f * 0.197,
         )
       }
-      flakes.instanceMatrix.needsUpdate = true
     }
+    flushBatch(flakes)
     let snap = quiet ? 0 : clamp(1 - run.bite / 0.24) * Math.sin(Math.min(1, run.bite / 0.218) * PI)
     // Hold the mouth open as the pieces approach, then close once on the last one.
     const draw = ease(inhale / 0.12) * (1 - ease((inhale - 0.25) / 0.18))
@@ -354,6 +326,7 @@ export function makeWorld(canvas, quiet) {
       hover: home,
       lookX: look.x * home,
       lookY: -look.y * home,
+      champ: run.champ,
       holiday: run.map === christmas,
       cowboy: run.map === west,
       ending: ascend,
@@ -370,7 +343,7 @@ export function makeWorld(canvas, quiet) {
       (y + 22) * swallow + arc * 27,
       z * swallow + 6 * swallow + arc * 40,
     )
-    mega.visible = !!run.boss && end < 0.295
+    mega.visible = !!run.boss && end < 0.295 && home < 0.8
     aura.visible = mega.visible && !end
     if (mega.visible) {
       const q = run.boss,
@@ -381,17 +354,16 @@ export function makeWorld(canvas, quiet) {
         mix(1.12 + hop * 1.51, 1.83 * r, f) + Math.sin(f * PI) * 5,
         mix(q.z, z + 0.38 * r, f),
       )
-      mega.scale.setScalar((1 - f) * 6.86 * ease(q.time / 0.29))
+      mega.scale.setScalar((1 - f) * (trail ? 3.5 : 6.86 * ease(q.time / 0.29)))
       mega.rotation.set(-0.544, 0.282 * Math.sin(t * 2.8) + f * PI * 2, 0.21 * Math.sin(q.time * 10.2))
       aura.position.set(q.x, 0.106, q.z)
-      aura.scale.setScalar(1 + 0.14 * hop)
+      aura.scale.setScalar((trail ? 0.57 : 1) + 0.14 * hop)
     }
-    if (end > 3.105 && !burst) {
-      emit(0, y + 14, 8, 14, 125)
-      burst = true
+    if (end > 3.105 && !finalShakePlayed) {
+      finalShakePlayed = true
       shake = 0.23
     }
-    const mobile = aspect < 0.815
+    const portrait = aspect < 0.815
     stars.visible = home > 0.85 && aspect > 0.832
     stars.children.forEach((v, i) => v.scale.setScalar(0.78 + 0.234 * Math.sin(t * 3.23 + i)))
     for (let i = 0; i < props.length; i++) {
@@ -399,10 +371,10 @@ export function makeWorld(canvas, quiet) {
         [, px, py, pz, size, rot, ax] = forMenu[i]
       o.visible = home > 0.03
       if (!o.visible) continue
-      const side = Math.min(aspect * 5.74 * heroField * (mobile ? 0.844 : 0.872), 6.931)
+      const side = Math.min(aspect * 5.74 * heroField * (portrait ? 0.844 : 0.872), 6.931)
       const m = clamp(aspect * 0.795, 0.59, 1) * size * home * (run.map && i === 1 ? 0.935 : 1)
       o.scale.setScalar(m)
-      const lift = mobile ? (i < 2 ? 0.049 : 0) : 0
+      const lift = portrait ? (i < 2 ? 0.049 : 0) : 0
       o.position.set(
         px * side + 0.037 * Math.sin(t * 2 + i),
         Math.max(0.675, 1.573 + (py + lift) * 5.74 * heroField) +
@@ -436,7 +408,7 @@ export function makeWorld(canvas, quiet) {
     }
     hero.mouthPosition(mouth)
     for (const it of run.items) {
-      if (it.state === 2) continue
+      if (it.hidden || it.state === 2) continue
       let { x: ox, z: oz, angle: ay, s, kind, tier, h: ht, r: rad } = it
       const dx = ox - run.x,
         dz = oz - run.z
@@ -463,11 +435,18 @@ export function makeWorld(canvas, quiet) {
         rx = 0,
         rz = 0,
         sy = 1
-      if (tier === 0) {
+      if (it.pad) {
+        sy = it.used || (run.challenge.pads && !it.marked) ? 0.32 : 1
+      } else if (it.roll !== undefined) {
+        rz = it.roll
+        ox += 0.61 * s * Math.sin(rz)
+        oy = 0.61 * s * (1 - Math.cos(rz))
+      } else if (tier === 0) {
         oy = 0.153 + 0.096 * Math.sin(it.phase + t * 3.7)
         ay += Math.sin(t * 1.956 + it.phase) * 0.415
         rz = 0.109 * Math.sin(it.phase + t * 2.7)
         rx = kind === 'melon' ? -0.792 : kind === 'pop' || kind === 'banana' ? -0.44 : 0.14
+        if (kind === 'wheel' || kind === 'shell') rx = -0.75
         if (kind === 'melon') oy += 0.183
         if (kind === 'goldBell' || kind === 'horseshoe') {
           oy += 0.16
@@ -505,8 +484,10 @@ export function makeWorld(canvas, quiet) {
         instance(shades, ox, 0.016, oz, size, -PI / 2, ay, 0, size, 1)
       }
     }
+    drawCity(run, t, quiet)
+    drawTrail(run, quiet)
     obstacles(run, shades, quiet, home)
-    for (const b of all) b.instanceMatrix.needsUpdate = true
+    for (const b of all) flushBatch(b)
     for (let i = 0; i < streaks.length; i++) {
       const st = streaks[i]
       st.visible = dash && !quiet
@@ -529,7 +510,6 @@ export function makeWorld(canvas, quiet) {
       run.r * (pulse ? 1 + run.grew * 4 : run.pull ? 2.34 + 0.14 * Math.sin(t * 9) : 1.974),
     )
     ring.material.opacity = pulse ? 1 - run.grew / 0.63 : 0.713
-    animBits(dt)
     gl.render(scene, camera)
   }
   function project(x, y, z) {
@@ -538,6 +518,7 @@ export function makeWorld(canvas, quiet) {
   }
   return {
     render,
+    stats: gl.info.render,
     effect,
     reset,
     resize,

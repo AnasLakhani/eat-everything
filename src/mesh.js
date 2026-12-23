@@ -23,11 +23,27 @@ export function mesh(p, geo, c, ...v) {
   m.castShadow = m.receiveShadow = !m.material.transparent
   return m
 }
+// Only simplify the repeated scenery and food while building their geometry.
+// Keep the close-up hero, face details and HUD at their original quality.
+let compact = false
+export function buildProps(mobile, build) {
+  const previous = compact
+  compact = mobile
+  try {
+    return build()
+  } finally {
+    compact = previous
+  }
+}
 function cached(key, create) {
   if (!shapes.has(key)) shapes.set(key, create())
   return shapes.get(key)
 }
 export function box(p, c, x, y, z, w, h, d, r = 0, seg = 1) {
+  if (compact) {
+    seg = 1
+    if (r < 0.02) r = 0
+  }
   const g = r
     ? cached([w, h, d, r, seg].join(), () => new RoundedBoxGeometry(w, h, d, seg, r))
     : cached('box', () => new T.BoxGeometry())
@@ -36,6 +52,11 @@ export function box(p, c, x, y, z, w, h, d, r = 0, seg = 1) {
   return o
 }
 export function ball(p, c, x, y, z, w, h = w, d = w, seg = 12) {
+  if (compact) {
+    // Sprinkles, window lights and ornaments cover only a handful of pixels.
+    if (Math.max(w,h,d) < 0.13) seg = 4
+    else if (seg > 7) seg = Math.max(7, Math.round(seg * 0.65))
+  }
   const o = mesh(
     p,
     cached('s' + seg, () => new T.SphereGeometry(1, seg, Math.ceil(seg * 0.68))),
@@ -48,15 +69,18 @@ export function ball(p, c, x, y, z, w, h = w, d = w, seg = 12) {
   return o
 }
 export function tube(p, c, x, y, z, r, h, top = r, seg = 14) {
+  if (compact && seg > 10) seg = Math.max(10, Math.round(seg * 0.7))
   const g = cached('t' + [top / r, seg], () => new T.CylinderGeometry(top / r, 1, 1, seg))
   const o = mesh(p, g, c, x, y, z)
   o.scale.set(r, h, r)
   return o
 }
 export function hoop(p, c, x, y, z, r, width, n = 22) {
+  const sides = compact ? 6 : 8
+  if (compact && n > 14) n = Math.max(14, Math.round(n * 0.7))
   return mesh(
     p,
-    cached('h' + [r, width, n], () => new T.TorusGeometry(r, width, 8, n)),
+    cached('h' + [r, width, sides, n], () => new T.TorusGeometry(r, width, sides, n)),
     c,
     x,
     y,
@@ -65,7 +89,7 @@ export function hoop(p, c, x, y, z, r, width, n = 22) {
 }
 export function stroke(p, c, r, points) {
   const path = new T.CatmullRomCurve3(points.map((t) => V(...t)))
-  return mesh(p, new T.TubeGeometry(path, points.length * 4, r, 8), c)
+  return mesh(p, new T.TubeGeometry(path, points.length * (compact ? 3 : 4), r, compact ? 5 : 8), c)
 }
 export function tex(w, h, fn) {
   const canvas = document.createElement('canvas')
@@ -143,10 +167,20 @@ export function batch(parent, geometry, mat, count, shadow = true) {
   const obj = new T.InstancedMesh(geometry, mat, count)
   obj.frustumCulled = false
   obj.count = 0
+  obj.visible = false
   obj.castShadow = obj.receiveShadow = shadow
   obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
   parent.add(obj)
   return obj
+}
+// Skip empty draws entirely. Only send the part of the matrix buffer written this frame.
+export function flushBatch(obj) {
+  obj.visible = obj.count > 0
+  if (!obj.visible) return
+  const matrices = obj.instanceMatrix
+  matrices.clearUpdateRanges()
+  matrices.addUpdateRange(0, obj.count * matrices.itemSize)
+  matrices.needsUpdate = true
 }
 export function instance(target, x, y, z, s, rx = 0, ry = 0, rz = 0, sy = s, sz = s) {
   cast.position.set(x, y, z)

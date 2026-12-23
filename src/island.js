@@ -1,3 +1,5 @@
+import { layout, updateTrail, chaseTarget } from './trails.js'
+import { challenges, cityRoute, countGoal, plazaRadius } from './challenges.js'
 import { heroes, maps, wildLayout, flowers, icy, chasePoint } from './adventure.js'
 import { expansionLayout, lava, swirlPads } from './expansion.js'
 import { makeHazards, stepHazards, crushLevel } from './hazards.js'
@@ -28,7 +30,7 @@ const streets = [-21, 0, 21]
 const biteXP = [1, 2, 4, 8, 12],
   calories = [1, 3, 8, 21, 47]
 
-export function populate(seed = 1, map = 0, hazards = makeHazards(map)) {
+export function populate(seed = 1, map = 0, hazards = makeHazards(map), challenge = null) {
   const rnd = random(seed),
     items = []
   const pick = (list) => list[Math.floor(rnd() * list.length)]
@@ -51,6 +53,10 @@ export function populate(seed = 1, map = 0, hazards = makeHazards(map)) {
     }
     items.push(obj)
     return obj
+  }
+  if (challenge?.id >= 6) {
+    layout(challenge, put)
+    return items
   }
   if (map) {
     if (map >= 3) expansionLayout(map, rnd, put, maps[map].food, hazards)
@@ -179,16 +185,20 @@ export function populate(seed = 1, map = 0, hazards = makeHazards(map)) {
       )
       put(pick(['cab', 'mini', 'corvette']), side * k, side * 2.1, 2, 1.19, 1.41, (side * PI) / 2)
     }
+  if (challenge) cityRoute(challenge.id, items, food, put)
   return items
 }
 export class Run {
-  constructor(seed = 1, map = 0, character = 0) {
+  constructor(seed = 1, map = 0, character = 0, challengeId = null) {
+    this.challenge = challenges[challengeId] ?? null
+    this.score = this.challenge?.grow ? 1 : 0
+    if (this.challenge) map = 0
     this.map = map
-    this.stage = maps[map]
+    this.stage = this.challenge ? { ...maps[0], ...this.challenge } : maps[map]
     this.character = character
     this.hero = heroes[character]
     this.hazards = makeHazards(map)
-    this.items = populate(seed, map, this.hazards)
+    this.items = populate(seed, map, this.hazards, this.challenge)
     this.hazardTime = 0
     this.sticky = this.skid = 0
     this.spring = 0
@@ -196,11 +206,12 @@ export class Run {
     this.padTimer = 0
     this.sliding = false
     this.destination = null
-    this.boss = null
+    this.obstacles = []
+    this.boss = this.challenge?.boss ? { ...chaseTarget(challengeId, 0), time: 0 } : null
     this.clockwise = seed % 2 ? 1 : -1
     Object.assign(this, {
       x: 0,
-      z: 0,
+      z: challengeId === 2 ? 6 : challengeId === 1 ? 4 : 0,
       vx: 0,
       vz: 0,
       hx: 0,
@@ -229,6 +240,7 @@ export class Run {
       started: false,
       events: [],
     })
+    if (challengeId >= 6) updateTrail(this, 0)
   }
   get nextMass() {
     if (this.level === levels.length - 2 && this.stage.chaseMass) return this.stage.chaseMass
@@ -261,7 +273,7 @@ export class Run {
     return true
   }
   grab(it) {
-    if (it.state || it.tier > this.level || this.finish || this.expired) return
+    if (it.state || it.hidden || it.pad || it.tier > this.level || this.finish || this.expired) return
     it.state = 1
     it.age = 0
     if (it.tier >= 3) it.biteSide = clamp((it.x - this.x) / this.r, -1, 1)
@@ -282,9 +294,13 @@ export class Run {
     const xp =
       biteXP[it.tier] * this.combo * (this.character === 3 && (this.boost || this.spring) ? 2 : 1)
     if (this.boost) this.dashBites++
-    this.mass += calories[it.tier] * (this.hero.growth ?? 1)
+    this.mass += (it.mass ?? calories[it.tier]) * (this.hero.growth ?? 1)
     this.xp += xp
     this.events.push({ type: 'grab', it, xp, dashing: !!this.boost, comboUp: this.combo > previousCombo && this.combo })
+    if (this.challenge && this.challenge.id !== 5) {
+      // Short goals never start a campaign chase, even during a long detour.
+      this.mass = Math.min(this.mass, levels[this.challenge.grow ? 5 : 3].mass - 1)
+    }
     if (!this.boss && this.mass >= this.nextMass) {
       this.level++
       if (this.level === crushLevel) {
@@ -313,12 +329,23 @@ export class Run {
         this.cool = 0
       }
     }
+    if (this.challenge) this.setScore(countGoal(this, it))
+  }
+  setScore(value) {
+    this.score = value
+    if (value >= this.challenge.target && !this.finish) {
+      this.finish = 0.001
+      this.boost = 0
+      this.events.push({ type: 'goal' })
+    }
   }
   chase(dt) {
     const b = this.boss
     b.time += dt
     const speed = mix(17.7, 7.5, clamp((b.time - 5) / 7))
-    if (this.map) {
+    if (this.challenge?.boss) {
+      Object.assign(b, chaseTarget(this.challenge.id, b.time))
+    } else if (this.map) {
       b.offset += (dt * speed * this.clockwise) / [0, 23, 28, 26, 26, 39, 29, 27][this.map]
       const [x, z] = chasePoint(this.map, b.offset)
       b.x = x
@@ -330,9 +357,10 @@ export class Run {
       b.x = k < 42 ? k - 21 : k < 84 ? 21 : k < 126 ? 105 - k : -21
       b.z = k < 42 ? -21 : k < 84 ? k - 63 : k < 126 ? 21 : 147 - k
     }
-    const touching = Math.hypot(this.x - b.x, this.z - b.z) < this.r * (this.boost ? 1.41 : 0.92) + 2.6
+    const touching = Math.hypot(this.x - b.x, this.z - b.z) < this.r * (this.boost ? 1.41 : 0.92) + (this.challenge?.boss ? 1.45 : 2.6)
     if (touching) {
       this.finish = 0.001
+      if (this.challenge) this.score = this.challenge.target
       this.xp += 200 + 10 * Math.floor(this.timeLimit - this.t)
       this.count++
       this.boost = 0
@@ -340,7 +368,7 @@ export class Run {
     }
   }
   constrain(point) {
-    const edge = 33.8 - this.r * 0.45
+    const edge = this.challenge?.id >= 6 ? 17 : 33.8 - this.r * 0.45
     point.x = clamp(point.x, -edge, edge)
     point.z = clamp(point.z, -edge, edge)
     const limit = this.stage.round ? Math.hypot(point.x, point.z) : Math.abs(point.x) + Math.abs(point.z)
@@ -413,7 +441,7 @@ export class Run {
     this.boost = Math.max(0, this.boost - dt)
     this.warning = Math.max(0, this.warning - dt)
     if (this.finish) this.finish += dt
-    else if (this.boss) this.chase(dt)
+    else if (this.boss && this.started) this.chase(dt)
     if (this.started && !this.finish) {
       this.chainTime -= dt
       if (this.chainTime <= 0) {
@@ -456,11 +484,12 @@ export class Run {
       this.x += this.vx * dt
       this.z += this.vz * dt
     }
+    if (this.challenge?.id >= 6 && this.started && !this.finish) updateTrail(this, dt)
     // First push out of solid buildings. Pickups continue to slide under moving cars.
     for (const o of this.items) {
       if (
         o.state ||
-        o.tier < 3 ||
+        (o.tier < 3 && !o.wall) ||
         o.tier <= this.level ||
         this.spring > 0.12 ||
         (this.hero.phase && this.boost)
@@ -474,20 +503,36 @@ export class Run {
       else this.z = o.z + Math.sign(dz || 1) * limit
       this.warn(o)
     }
+    if (this.challenge?.id === 2) {
+      const distance = Math.hypot(this.x, this.z)
+      const limit = plazaRadius + this.r * 0.65
+      if (distance < limit) {
+        this.x = distance ? this.x * limit / distance : 0
+        this.z = distance ? this.z * limit / distance : limit
+      }
+    }
     this.constrain(this)
     for (const o of this.items) {
-      if (o.state === 2) continue
+      if (o.state === 2) {
+        // A missed dash must never leave a player without enough bites.
+        if (o.refill && this.t >= o.returnAt && Math.hypot(o.x - this.x, o.z - this.z) > 5) {
+          o.state = 0
+          o.age = 0
+        }
+        continue
+      }
       if (o.state === 1) {
         o.age += dt
         if (o.age >= biteDuration(o.tier)) {
           o.state = 2
+          if (o.refill) o.returnAt = this.t + 3
           this.bite = 0
           this.events.push({ type: 'chomp', it: o })
         }
         continue
       }
-      if (this.finish) continue
-      if (o.dx || o.dz) {
+      if (this.finish || o.hidden || o.pad) continue
+      if ((o.dx || o.dz) && (!this.challenge || this.started)) {
         o.x += o.dx * dt
         o.z += o.dz * dt
         if (Math.abs(o.x) > 31.5) o.x -= Math.sign(o.x) * 63

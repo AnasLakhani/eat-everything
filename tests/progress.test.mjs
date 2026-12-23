@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { challenges } from '../src/challenges.js'
 import { Run } from '../src/island.js'
 import { maps, heroes } from '../src/adventure.js'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../src/progress.js'
 import { makeExpansionModels } from '../src/expansion-models.js'
 import { makeWildModels } from '../src/wild-models.js'
+import { trailModels } from '../src/trail-models.js'
 import { makeModels } from '../src/models.js'
 import { results, choices, preview, achievements, timeout } from '../src/choices.js'
 
@@ -134,9 +136,9 @@ test('swirls, lava, moon hops, faster growth and phase dashes work only where in
   }
 })
 test('all map props, chase targets and badge stamps exist and fit the mobile renderer', () => {
-  const geometry = { ...makeModels(), ...makeWildModels(), ...makeExpansionModels() }
+  const geometry = { ...makeModels(), ...makeWildModels(), ...makeExpansionModels(), ...trailModels() }
   for (const b of badges) assert.ok(b.art === 'clock' || geometry[b.art])
-  assert.equal(badges.length, 14)
+  assert.equal(badges.length, 19)
   for (const [i, m] of maps.entries()) {
     assert.ok(geometry[m.boss])
     assert.equal(new Set(m.food).size, 4)
@@ -154,7 +156,7 @@ test('menus and end screens are valid for all maps and characters', () => {
   const world = {
     thumb: heroes.map((h) => h.name),
     views: maps.map((m) => m.name),
-    stamps: Object.fromEntries(badges.map((b) => [b.art, b.art])),
+    stamps: Object.fromEntries([...badges,...challenges].map((b) => [b.art, b.art])),
   }
   const p = restore()
   const render = [choices('character', p, world), choices('map', p, world), achievements(p, world)]
@@ -168,6 +170,6 @@ test('menus and end screens are valid for all maps and characters', () => {
     bank(p, r, a)
     render.push(results(r, p, a, world), achievements(p, world, a), timeout(r, p, a, world))
   }
-  assert.match(render.join(''), /All 6 islands cleared/)
+  assert.match(render.join(''), /Next · Level 7 · Corner Café/)
   for (const html of render) assert.doesNotMatch(html, /undefined|NaN|points|\bpts\b|score/i)
 })
