@@ -4,15 +4,31 @@
 
 [Play in your browser](https://eat-everything-two.vercel.app/) · [How to play](docs/playing.md) · [Run on iPhone](ios/README.md) · [☕ Buy me a coffee](https://buymeacoffee.com/anaslakhani)
 
-[Browse game assets](assets/README.md) · [App Store gallery for iOS 1.1](assets/app-store/1.1/en-US/gallery.png)
+<p align="center">
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/01-Snack-City.png"><img src="docs/images/ios-1.1/snack-city.webp" width="32%" alt="Munch in Snack City between the burger, donut, pizza and fries shops"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/07-Coral-Pier.png"><img src="docs/images/ios-1.1/coral-pier.webp" width="32%" alt="Bubbles collecting strawberries along the beach at Coral Pier"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/06-Wild-West.png"><img src="docs/images/ios-1.1/wild-west.webp" width="32%" alt="Sprout surrounded by barrels, cacti and covered wagons in Wild West"></a>
+</p>
+
+<details>
+<summary>See 7 more iPhone screenshots from version 1.1</summary>
 
 <p align="center">
-  <img src="docs/images/home.png" width="18%" alt="Munch on the Eat Everything title screen">
-  <img src="docs/images/snack-city.png" width="18%" alt="Munch growing in a Snack City intersection">
-  <img src="docs/images/jungle.png" width="18%" alt="Nova eating palms by a jungle bridge">
-  <img src="docs/images/candy-cove.png" width="18%" alt="Taffy crossing a swirl in Candy Cove">
-  <img src="docs/images/christmas.png" width="18%" alt="Sprout among presents in Christmas Village">
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/02-Christmas-Village.png"><img src="docs/images/ios-1.1/christmas-village.webp" width="24%" alt="Pip collecting XP between snowy trees in Christmas Village"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/03-Pizza-Plaza.png"><img src="docs/images/ios-1.1/pizza-plaza.webp" width="24%" alt="Flurry facing a ring of pizza slices around the Pizza Plaza fountain"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/05-Candy-Cove.png"><img src="docs/images/ios-1.1/candy-cove.webp" width="24%" alt="Taffy eating gumdrops among giant lollipops in Candy Cove"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/09-Cloud-Kitchen.png"><img src="docs/images/ios-1.1/cloud-kitchen.webp" width="24%" alt="Munch surrounded by pancakes above the clouds in Cloud Kitchen"></a>
 </p>
+
+<p align="center">
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/04-Characters.png"><img src="docs/images/ios-1.1/characters.webp" width="32%" alt="All nine playable monsters in the character picker"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/08-Levels.png"><img src="docs/images/ios-1.1/levels.webp" width="32%" alt="The Levels menu showing the six Toy Box stages and their goals"></a>
+  <a href="assets/app-store/1.1/en-US/iphone-1320x2868/10-Volcano-Feast.png"><img src="docs/images/ios-1.1/volcano-feast.webp" width="32%" alt="Munch chasing the dino donut around a lava pool in Volcano Feast"></a>
+</p>
+
+</details>
+
+[Full-resolution screenshots](assets/app-store/1.1/en-US/iphone-1320x2868/) · [Browse game assets](assets/README.md)
 
 Start with fries and donuts. Grow big enough to swallow cars, shops and eventually whole towers. When the Mega Burger starts running, cut across the block to catch it.
 
